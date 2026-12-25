@@ -13,16 +13,24 @@ partial class FrameBindingSwitch {
         using(var file=File.Create(path))png.Save(file);
     }
     static void Preview(){
+        foreach(string language in new[]{"ja","en"}){
+            UseLanguage(language);
+            PreviewLanguage(language=="ja"?"":"en-");
+        }
+    }
+    static void PreviewLanguage(string prefix){
         test=true;home=Path.Combine(Path.GetTempPath(),"FramePreview-"+Guid.NewGuid().ToString("N"));Target(DefaultApp);
+        Save(PrefFile,json.Serialize(new Preferences{Language=prefix==""?"ja":"en"}));
         using(var f=new FrameBindingSwitch(false)){
             f.ShowInTaskbar=false;f.Opacity=0;f.Show();f.connected=true;f.ShowLink();
-            f.buttons.Text="受付中    次へ";f.ShowStartup(true);
-            mode=1;displayMode="指追従";profileName="VRChat  /  Frame Controller";ownsSelection=true;
-            f.Render();f.Lock(false);Shot(f.shell,"preview.png");
-            f.Navigate(1);f.Edit(1);Shot(f.shell,"editor-preview.png");
-            f.Dismiss();f.Navigate(2);Shot(f.shell,"input-preview.png");
-            f.Navigate(3);Shot(f.shell,"settings-preview.png");
+            f.buttons.Text=T("Listening")+T("Next");f.ShowStartup(true);
+            mode=1;displayMode=T("Tracking");profileName="VRChat  /  Frame Controller";ownsSelection=true;
+            f.Render();f.Lock(false);Shot(f.shell,prefix+"preview.png");
+            f.Navigate(1);f.Edit(1);Shot(f.shell,prefix+"editor-preview.png");
+            f.Dismiss();f.Navigate(2);Shot(f.shell,prefix+"input-preview.png");
+            f.Navigate(3);Shot(f.shell,prefix+"settings-preview.png");
             f.Close();
         }
+        File.Delete(PrefFile);Directory.Delete(home);
     }
 }

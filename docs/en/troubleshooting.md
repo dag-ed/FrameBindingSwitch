@@ -4,14 +4,14 @@
 
 ## Restore the original binding
 
-1. Check the target on Home and select **元のバインドに戻す**. By default the app also restores the binding when SteamVR signals shutdown.
+1. Check the target on Home and select **Restore original binding**. By default the app also restores the binding when SteamVR signals shutdown.
 2. After a crash or disconnect, restart SteamVR and FrameBindingSwitch and try again.
 3. If the original cannot be found, select it manually in SteamVR and refresh Home. Keep the settings files until recovery is complete.
 
 ## Controller buttons do nothing
 
 - Check the target and connection on Home. The expected SteamVR location is `C:\Program Files (x86)\Steam\steamapps\common\SteamVR`.
-- If Ctrl+Alt+F9 works, check input status under **入力設定** and the FrameBindingSwitch binding in SteamVR. View + Menu is the default.
+- If Ctrl+Alt+F9 works, check input status under **Input settings** and the FrameBindingSwitch binding in SteamVR. View + Menu is the default.
 - If only vibration is missing, check haptic settings and output assignments for both hands.
 - To isolate input, exit the regular app, run `Setup-FrameBindingSwitch.cmd` and press Esc when done.
 

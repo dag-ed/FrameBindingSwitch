@@ -1,0 +1,164 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="InvalidApp" xml:space="preserve">Steam App ID またはアプリキーを指定してください。</sys:String>
+    <sys:String x:Key="MissingOriginal" xml:space="preserve">復元先がありません。SteamVRで元の設定を選択してください。</sys:String>
+    <sys:String x:Key="InvalidOriginal" xml:space="preserve">復元先が無効です。SteamVRで元の設定を選択してください。</sys:String>
+    <sys:String x:Key="Gestures" xml:space="preserve">通常ジェスチャー</sys:String>
+    <sys:String x:Key="Tracking" xml:space="preserve">指追従</sys:String>
+    <sys:String x:Key="InvalidList" xml:space="preserve">プロファイル一覧を読み込めません。</sys:String>
+    <sys:String x:Key="InvalidLabel" xml:space="preserve">表示名は重複しない1～32文字で指定してください。</sys:String>
+    <sys:String x:Key="DuplicateBinding" xml:space="preserve">同じ切り替え先がすでに登録されています。</sys:String>
+    <sys:String x:Key="InvalidProfiles" xml:space="preserve">プロファイルを読み込めません。設定ファイルを確認してください。&#10;</sys:String>
+    <sys:String x:Key="InvalidUrl" xml:space="preserve">ローカルJSON、Workshop ID または SteamVR のバインドURLを指定してください。</sys:String>
+    <sys:String x:Key="GeneratedFile" xml:space="preserve">自動生成ファイルは「指追従」の種類から選択してください。</sys:String>
+    <sys:String x:Key="WrongTarget" xml:space="preserve">切り替え先が対象アプリの Steam Frame 用バインドと一致しません。</sys:String>
+    <sys:String x:Key="Unlisted" xml:space="preserve">未登録のバインド</sys:String>
+    <sys:String x:Key="RestoreConflict" xml:space="preserve">復元中に選択が変更されました。</sys:String>
+    <sys:String x:Key="NeedProfile" xml:space="preserve">プロファイルを登録してください。</sys:String>
+    <sys:String x:Key="MissingSlot" xml:space="preserve">指定した番号のプロファイルがありません。</sys:String>
+    <sys:String x:Key="SelectionConflict" xml:space="preserve">バインドが変更されました。更新して再確認してください。</sys:String>
+    <sys:String x:Key="DeviceMismatch" xml:space="preserve">アプリまたはコントローラーが一致しません。</sys:String>
+    <sys:String x:Key="UnknownSkeleton" xml:space="preserve">未対応の Skeleton 入力です。</sys:String>
+    <sys:String x:Key="UnknownOutput" xml:space="preserve">Skeleton の出力先を確認できません。</sys:String>
+    <sys:String x:Key="MissingSkeleton" xml:space="preserve">有効な Skeleton 割り当てがありません。既存のバインドを登録してください。</sys:String>
+    <sys:String x:Key="TestCommand" xml:space="preserve">テストは build.ps1 または TestRunner.exe で実行してください。</sys:String>
+    <sys:String x:Key="AlreadyRunning" xml:space="preserve">既に起動しています。通知領域の FrameBindingSwitch を開いてください。</sys:String>
+    <sys:String x:Key="InputTest" xml:space="preserve">入力テスト専用。Esc で終了します。</sys:String>
+    <sys:String x:Key="Received" xml:space="preserve">受信  </sys:String>
+    <sys:String x:Key="NextProfile" xml:space="preserve">次のプロファイル</sys:String>
+    <sys:String x:Key="FirstProfile" xml:space="preserve">プロファイル 1</sys:String>
+    <sys:String x:Key="SecondProfile" xml:space="preserve">プロファイル 2</sys:String>
+    <sys:String x:Key="TargetFallback" xml:space="preserve">対象設定を読み込めないため VRChat を使用します。&#10;</sys:String>
+    <sys:String x:Key="FrameUnavailable" xml:space="preserve">Frame用バインドを取得できません。SteamVRでFrameを接続し、対象アプリのバインドを選択してください。</sys:String>
+    <sys:String x:Key="EmptyUrl" xml:space="preserve">現在のバインドURLが空です。</sys:String>
+    <sys:String x:Key="BindingLoadFailed" xml:space="preserve">SteamVRがバインドを読み込めませんでした。</sys:String>
+    <sys:String x:Key="BindingRejected" xml:space="preserve">SteamVRが選択を拒否しました。</sys:String>
+    <sys:String x:Key="NotConfirmed" xml:space="preserve">選択結果を確認できません。SteamVRのバインド画面で確認してください。</sys:String>
+    <sys:String x:Key="InputMask" xml:space="preserve">FrameBindingSwitch 入力受付  次へ {0} / 1番 {1} / 2番 {2}</sys:String>
+    <sys:String x:Key="SetupHelp" xml:space="preserve">SteamVR のバインド設定で FrameBindingSwitch を選択してください。</sys:String>
+    <sys:String x:Key="InputStopped" xml:space="preserve">コントローラー入力停止  </sys:String>
+    <sys:String x:Key="Devices" xml:space="preserve">操作・デバイス</sys:String>
+    <sys:String x:Key="Gamepad" xml:space="preserve">ゲームパッド</sys:String>
+    <sys:String x:Key="Hand" xml:space="preserve">手</sys:String>
+    <sys:String x:Key="Headset" xml:space="preserve">VRヘッドセット</sys:String>
+    <sys:String x:Key="Keyboard" xml:space="preserve">キーボード</sys:String>
+    <sys:String x:Key="Mouse" xml:space="preserve">マウス</sys:String>
+    <sys:String x:Key="Aim" xml:space="preserve">照準</sys:String>
+    <sys:String x:Key="Media" xml:space="preserve">撮影・交流</sys:String>
+    <sys:String x:Key="Camera" xml:space="preserve">カメラ</sys:String>
+    <sys:String x:Key="Video" xml:space="preserve">ビデオ</sys:String>
+    <sys:String x:Key="Mic" xml:space="preserve">マイク</sys:String>
+    <sys:String x:Key="Music" xml:space="preserve">音楽</sys:String>
+    <sys:String x:Key="Chat" xml:space="preserve">チャット</sys:String>
+    <sys:String x:Key="People" xml:space="preserve">グループ</sys:String>
+    <sys:String x:Key="Symbols" xml:space="preserve">シンボル</sys:String>
+    <sys:String x:Key="Layers" xml:space="preserve">レイヤー</sys:String>
+    <sys:String x:Key="Star" xml:space="preserve">星</sys:String>
+    <sys:String x:Key="Heart" xml:space="preserve">ハート</sys:String>
+    <sys:String x:Key="Bolt" xml:space="preserve">稲妻</sys:String>
+    <sys:String x:Key="Moon" xml:space="preserve">月</sys:String>
+    <sys:String x:Key="House" xml:space="preserve">家</sys:String>
+    <sys:String x:Key="Home" xml:space="preserve">ホーム</sys:String>
+    <sys:String x:Key="Profiles" xml:space="preserve">プロファイル</sys:String>
+    <sys:String x:Key="Input" xml:space="preserve">入力設定</sys:String>
+    <sys:String x:Key="Settings" xml:space="preserve">設定</sys:String>
+    <sys:String x:Key="Minimize" xml:space="preserve">最小化</sys:String>
+    <sys:String x:Key="Maximize" xml:space="preserve">最大化 / 元に戻す</sys:String>
+    <sys:String x:Key="Close" xml:space="preserve">閉じる</sys:String>
+    <sys:String x:Key="Quick" xml:space="preserve">クイックパネル</sys:String>
+    <sys:String x:Key="WaitingHint" xml:space="preserve">SteamVR を起動すると自動で接続します。</sys:String>
+    <sys:String x:Key="Connected" xml:space="preserve">●   SteamVR 接続済み</sys:String>
+    <sys:String x:Key="Connecting" xml:space="preserve">○   SteamVR 接続中</sys:String>
+    <sys:String x:Key="Waiting" xml:space="preserve">○   SteamVR 待機中</sys:String>
+    <sys:String x:Key="TargetApp" xml:space="preserve">対象アプリ</sys:String>
+    <sys:String x:Key="Checking" xml:space="preserve">確認中</sys:String>
+    <sys:String x:Key="Edit" xml:space="preserve">編集</sys:String>
+    <sys:String x:Key="Restore" xml:space="preserve">元のバインドに戻す</sys:String>
+    <sys:String x:Key="Next" xml:space="preserve">次へ</sys:String>
+    <sys:String x:Key="NextTip" xml:space="preserve">次のプロファイルへ  ·  初期割り当て</sys:String>
+    <sys:String x:Key="Refresh" xml:space="preserve">更新</sys:String>
+    <sys:String x:Key="EmptyHint" xml:space="preserve">「編集」からバインドを登録してください。</sys:String>
+    <sys:String x:Key="ActiveProfile" xml:space="preserve">✓   適用中    /    プロファイル </sys:String>
+    <sys:String x:Key="Active" xml:space="preserve">✓ 適用中</sys:String>
+    <sys:String x:Key="OpenMain" xml:space="preserve">メイン画面を開く</sys:String>
+    <sys:String x:Key="SearchHint" xml:space="preserve">名前で検索、または Steam App ID・アプリキーを入力</sys:String>
+    <sys:String x:Key="Apply" xml:space="preserve">適用</sys:String>
+    <sys:String x:Key="Order" xml:space="preserve">切り替え順</sys:String>
+    <sys:String x:Key="New" xml:space="preserve">＋ 新規作成</sys:String>
+    <sys:String x:Key="Actions" xml:space="preserve">操作</sys:String>
+    <sys:String x:Key="Reorder" xml:space="preserve">左端のハンドルをドラッグして並べ替えます。</sys:String>
+    <sys:String x:Key="AddPresets" xml:space="preserve">指追従プリセットを追加</sys:String>
+    <sys:String x:Key="AutoOn" xml:space="preserve">自動生成・指追従あり</sys:String>
+    <sys:String x:Key="AutoOff" xml:space="preserve">自動生成・指追従なし</sys:String>
+    <sys:String x:Key="Existing" xml:space="preserve">既存のバインド</sys:String>
+    <sys:String x:Key="Duplicate" xml:space="preserve">複製して別の切り替え先を登録</sys:String>
+    <sys:String x:Key="MoveUp" xml:space="preserve">上へ</sys:String>
+    <sys:String x:Key="MoveDown" xml:space="preserve">下へ</sys:String>
+    <sys:String x:Key="Delete" xml:space="preserve">削除</sys:String>
+    <sys:String x:Key="ConfirmDelete" xml:space="preserve">{0} を一覧から削除しますか？&#10;元のバインドファイルは残ります。</sys:String>
+    <sys:String x:Key="Copy" xml:space="preserve"> のコピー</sys:String>
+    <sys:String x:Key="DisplayName" xml:space="preserve">表示名</sys:String>
+    <sys:String x:Key="Icon" xml:space="preserve">アイコン</sys:String>
+    <sys:String x:Key="BindingHint" xml:space="preserve">ローカル JSON、Workshop ID、バインド URL</sys:String>
+    <sys:String x:Key="Capture" xml:space="preserve">現在の設定を取得</sys:String>
+    <sys:String x:Key="Browse" xml:space="preserve">ファイルを選択</sys:String>
+    <sys:String x:Key="ExistingSteam" xml:space="preserve">既存の SteamVR バインド</sys:String>
+    <sys:String x:Key="Destination" xml:space="preserve">切り替え先</sys:String>
+    <sys:String x:Key="CopyHint" xml:space="preserve">複製時は別の切り替え先を指定してください。</sys:String>
+    <sys:String x:Key="GeneratedHint" xml:space="preserve">自動生成では元のバインドの Skeleton 出力だけを変更します。</sys:String>
+    <sys:String x:Key="Cancel" xml:space="preserve">キャンセル</sys:String>
+    <sys:String x:Key="Save" xml:space="preserve">保存</sys:String>
+    <sys:String x:Key="CreateProfile" xml:space="preserve">プロファイルの作成</sys:String>
+    <sys:String x:Key="EditProfile" xml:space="preserve">プロファイルの編集</sys:String>
+    <sys:String x:Key="FileFilter" xml:space="preserve">SteamVR バインド (*.json)|*.json</sys:String>
+    <sys:String x:Key="OpenTray" xml:space="preserve">FrameBindingSwitch を開く</sys:String>
+    <sys:String x:Key="Quit" xml:space="preserve">元に戻して終了</sys:String>
+    <sys:String x:Key="NoInput" xml:space="preserve">入力なし  ·  SteamVR の FrameBindingSwitch バインドを確認</sys:String>
+    <sys:String x:Key="Listening" xml:space="preserve">受付中    </sys:String>
+    <sys:String x:Key="SlotOne" xml:space="preserve">1番</sys:String>
+    <sys:String x:Key="SlotTwo" xml:space="preserve">2番</sys:String>
+    <sys:String x:Key="Unknown" xml:space="preserve">状態未確認</sys:String>
+    <sys:String x:Key="StartupFailed" xml:space="preserve">SteamVR の自動起動設定を確認できません。</sys:String>
+    <sys:String x:Key="Checked" xml:space="preserve">{0} 確認</sys:String>
+    <sys:String x:Key="Managed" xml:space="preserve">FrameBindingSwitch 適用中</sys:String>
+    <sys:String x:Key="Original" xml:space="preserve">元の設定</sys:String>
+    <sys:String x:Key="TrayUnknown" xml:space="preserve">FrameBindingSwitch  ·  状態未確認</sys:String>
+    <sys:String x:Key="Switching" xml:space="preserve">切り替え中…</sys:String>
+    <sys:String x:Key="TargetSaved" xml:space="preserve">対象を保存しました。SteamVR の接続待ちです。</sys:String>
+    <sys:String x:Key="QuitConfirm" xml:space="preserve">&#10;復元できませんでした。このまま終了しますか？</sys:String>
+    <sys:String x:Key="InvalidSettings" xml:space="preserve">デスクトップ設定が無効です。</sys:String>
+    <sys:String x:Key="NotRegistered" xml:space="preserve">未登録</sys:String>
+    <sys:String x:Key="PressKeys" xml:space="preserve">キーを押してください</sys:String>
+    <sys:String x:Key="DuplicateKey" xml:space="preserve">同じキーが登録されています。</sys:String>
+    <sys:String x:Key="KeyHint" xml:space="preserve">Ctrl・Alt・Shift のいずれかを含めてください。</sys:String>
+    <sys:String x:Key="On" xml:space="preserve">オン</sys:String>
+    <sys:String x:Key="Off" xml:space="preserve">オフ</sys:String>
+    <sys:String x:Key="WaitingInput" xml:space="preserve">接続待ち</sys:String>
+    <sys:String x:Key="Test" xml:space="preserve">テスト</sys:String>
+    <sys:String x:Key="CheckSteam" xml:space="preserve">SteamVR の接続を確認してください。</sys:String>
+    <sys:String x:Key="EnableHaptics" xml:space="preserve">振動を有効にしてください。</sys:String>
+    <sys:String x:Key="ResetKeys" xml:space="preserve">既定のキーに戻す</sys:String>
+    <sys:String x:Key="Controller" xml:space="preserve">コントローラー</sys:String>
+    <sys:String x:Key="DefaultNext" xml:space="preserve">次のプロファイル（初期設定）</sys:String>
+    <sys:String x:Key="Bindings" xml:space="preserve">SteamVR バインド設定</sys:String>
+    <sys:String x:Key="Open" xml:space="preserve">開く</sys:String>
+    <sys:String x:Key="Haptics" xml:space="preserve">振動フィードバック</sys:String>
+    <sys:String x:Key="Vibrate" xml:space="preserve">切り替え時に振動する</sys:String>
+    <sys:String x:Key="Strength" xml:space="preserve">振動の強さ</sys:String>
+    <sys:String x:Key="Shortcuts" xml:space="preserve">キーボードショートカット</sys:String>
+    <sys:String x:Key="Launch" xml:space="preserve">SteamVR と同時に起動</sys:String>
+    <sys:String x:Key="Startup" xml:space="preserve">起動と終了</sys:String>
+    <sys:String x:Key="MinimizeTray" xml:space="preserve">閉じるときに通知領域に格納</sys:String>
+    <sys:String x:Key="RestoreExit" xml:space="preserve">終了時に元のバインドを復元</sys:String>
+    <sys:String x:Key="Appearance" xml:space="preserve">外観</sys:String>
+    <sys:String x:Key="Light" xml:space="preserve">ライトテーマ</sys:String>
+    <sys:String x:Key="Troubleshooting" xml:space="preserve">トラブルシューティング</sys:String>
+    <sys:String x:Key="RefreshStatus" xml:space="preserve">SteamVR の状態を更新</sys:String>
+    <sys:String x:Key="Folder" xml:space="preserve">設定フォルダー</sys:String>
+    <sys:String x:Key="Language" xml:space="preserve">表示言語</sys:String>
+    <sys:String x:Key="Automatic" xml:space="preserve">自動</sys:String>
+    <sys:String x:Key="StartupStatus" xml:space="preserve">FrameBindingSwitch 登録済み={0} 自動起動={1}</sys:String>
+    <sys:String x:Key="HapticFailed" xml:space="preserve">振動出力を利用できません。</sys:String>
+    <sys:String x:Key="OpenVRError" xml:space="preserve"> OpenVR エラー </sys:String>
+</ResourceDictionary>

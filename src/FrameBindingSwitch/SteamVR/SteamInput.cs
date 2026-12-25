@@ -29,8 +29,8 @@ sealed class SteamInput : IDisposable {
             Verify(Fn<Add>(apps,17)(key,(byte)(mode=="--enable-startup"?1:0)),"SetApplicationAutoLaunch");
         }
         bool enabled=Fn<Flag>(apps,18)(key)!=0;
-        Console.WriteLine("FrameBindingSwitch registered={0} autostart={1}",installed,enabled);
-        if(mode!="--startup-status"&&(!installed||enabled!=(mode=="--enable-startup")))throw new Exception("Startup verification failed");
+        Console.WriteLine(FrameBindingSwitch.T("StartupStatus"),installed,enabled);
+        if(mode!="--startup-status"&&(!installed||enabled!=(mode=="--enable-startup")))throw new Exception(FrameBindingSwitch.T("StartupFailed"));
     }
     // IVRSystem_026 on Windows x64. Only eventType is needed from VREvent_t.
     [StructLayout(LayoutKind.Explicit,Size=64)]
@@ -63,7 +63,7 @@ sealed class SteamInput : IDisposable {
     void Pulse(bool error){
         int result=vibrate(feedback,0,error?0.30f:0.055f,150f,Math.Min(1f,Strength/45f*(error?0.65f:0.45f)),0);
         pulseClock.Restart();
-        if(result!=0){remaining=0;Console.Error.WriteLine("Haptic output unavailable: "+result);}
+        if(result!=0){remaining=0;Console.Error.WriteLine(FrameBindingSwitch.T("HapticFailed")+result);}
     }
     delegate int Digital(ulong handle,out Data data,uint size,ulong device);
     [StructLayout(LayoutKind.Sequential)] struct Active {public ulong set,device,secondary; public uint padding;public int priority;}
@@ -72,7 +72,7 @@ sealed class SteamInput : IDisposable {
         return (T)(object)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(table,slot*8),typeof(T));
     }
     static byte[] Str(string text){return Encoding.UTF8.GetBytes(text+"\0");}
-    static void Verify(int n,string op){if(n!=0)throw new Exception(op+" OpenVR error "+n);}
+    static void Verify(int n,string op){if(n!=0)throw new Exception(op+FrameBindingSwitch.T("OpenVRError")+n);}
     static IntPtr Table(string name){
         int error;
         var ptr=VR_GetGenericInterface("FnTable:"+name,out error);
@@ -109,7 +109,7 @@ sealed class SteamInput : IDisposable {
             down[i]=pressed;
         }
         if(mask!=lastMask){
-            Console.WriteLine("FrameBindingSwitch 入力受付  次へ {0} / 1番 {1} / 2番 {2}",(mask&1)!=0,(mask&2)!=0,(mask&4)!=0);
+            Console.WriteLine(FrameBindingSwitch.T("InputMask"),(mask&1)!=0,(mask&2)!=0,(mask&4)!=0);
             lastMask=mask;
         }
         return key;
@@ -156,7 +156,7 @@ sealed class SteamInput : IDisposable {
         feedback=0;
         vibrate=Fn<Lookup>(input,2)(Str("/actions/main/out/feedback"),out feedback)==0?Fn<Vibrate>(input,21):null;
         update=Fn<Update>(input,4);read=Fn<Digital>(input,5);
-        Console.WriteLine("SteamVR のバインド設定で FrameBindingSwitch を選択してください。");
+        Console.WriteLine(FrameBindingSwitch.T("SetupHelp"));
         if(action==null)return;
         tick=delegate {
             try{
@@ -164,7 +164,7 @@ sealed class SteamInput : IDisposable {
                 if(key!=0)action(key);
                 if(FeedbackEnabled&&!Quitting&&remaining>0&&pulseClock.ElapsedMilliseconds>=130){remaining--;Pulse(false);}
             }
-            catch(Exception e){timer.Stop();Console.WriteLine("コントローラー入力停止  "+e.Message);}
+            catch(Exception e){timer.Stop();Console.WriteLine(FrameBindingSwitch.T("InputStopped")+e.Message);}
         };
         timer.Tick+=tick;
         timer.Start();

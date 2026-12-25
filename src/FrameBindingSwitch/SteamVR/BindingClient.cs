@@ -29,9 +29,9 @@ partial class FrameBindingSwitch {
         var actions=Parse(Request("getactions.json?app_key="+App));
         object map;
         Check(actions.TryGetValue("current_binding_url",out map)&&map is Obj&&((Obj)map).ContainsKey(Device),
-              "Frame用バインドを取得できません。SteamVRでFrameを接続し、対象アプリのバインドを選択してください。");
+              T("FrameUnavailable"));
         string url=(string)((Obj)map)[Device];
-        Check(!String.IsNullOrWhiteSpace(url),"現在のバインドURLが空です。");
+        Check(!String.IsNullOrWhiteSpace(url),T("EmptyUrl"));
         return url;
     }
     static Obj ReadConfig(string url){
@@ -42,7 +42,7 @@ partial class FrameBindingSwitch {
         if(Uri.TryCreate(url,UriKind.Absolute,out u)&&u.IsFile&&!u.IsUnc&&File.Exists(u.LocalPath))
             return Parse(File.ReadAllText(u.LocalPath));
         var result=Parse(Request("loadbindingfromurl.json?binding_url="+Uri.EscapeDataString(url)+"&controller_type="+Device+"&app_key="+App));
-        Check(result.ContainsKey("binding_config")&&result["binding_config"] is Obj,"SteamVRがバインドを読み込めませんでした。");
+        Check(result.ContainsKey("binding_config")&&result["binding_config"] is Obj,T("BindingLoadFailed"));
         return (Obj)result["binding_config"];
     }
     static bool Own(string url){return Same(url,normal)||Same(url,fingers);}
@@ -56,13 +56,13 @@ partial class FrameBindingSwitch {
             var reply=Request("selectconfig.action",body).Trim();
             if(reply.StartsWith("{")){
                 var obj=Parse(reply);
-                Check(!obj.ContainsKey("success")||!object.Equals(obj["success"],false),"SteamVRが選択を拒否しました。"+reply);
+                Check(!obj.ContainsKey("success")||!object.Equals(obj["success"],false),T("BindingRejected")+reply);
             }
         }
         for(int i=0;i<25;i++){
             if(!test)Thread.Sleep(120);
             if(Same(Current(),url))return;
         }
-        throw new Exception("選択結果を確認できません。SteamVRのバインド画面で確認してください。");
+        throw new Exception(T("NotConfirmed"));
     }
 }

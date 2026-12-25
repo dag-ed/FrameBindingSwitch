@@ -28,7 +28,7 @@ partial class FrameBindingSwitch {
     static string Validate(string input){
         string key=input.Trim();
         if(System.Text.RegularExpressions.Regex.IsMatch(key,@"^[0-9]+$"))key="steam.app."+key;
-        Check(System.Text.RegularExpressions.Regex.IsMatch(key,@"^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$"),"Steam App ID またはアプリキーを指定してください。");
+        Check(System.Text.RegularExpressions.Regex.IsMatch(key,@"^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$"),T("InvalidApp"));
         return key;
     }
     static void Target(string key){
@@ -47,13 +47,13 @@ partial class FrameBindingSwitch {
         if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);
     }
     static string RestoreUrl(){
-        Check(File.Exists(state),"復元先がありません。SteamVRで元の設定を選択してください。");
+        Check(File.Exists(state),T("MissingOriginal"));
         string url=File.ReadAllText(state).Trim();
         Uri uri;
         Check(!Own(url)&&Uri.TryCreate(url,UriKind.Absolute,out uri)&&
             ((uri.IsFile&&!uri.IsUnc&&File.Exists(uri.LocalPath))||
              (uri.Scheme.StartsWith("vr-input-",StringComparison.OrdinalIgnoreCase)&&uri.Host.Length>0)),
-            "復元先が無効です。SteamVRで元の設定を選択してください。");
+            T("InvalidOriginal"));
         return url;
     }
 }

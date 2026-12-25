@@ -2,9 +2,9 @@
 
 [日本語](#日本語)
 
-Switch SteamVR controller bindings per app with **left View + right Menu** on Steam Frame. VRChat comes with two presets for gestures and finger tracking. The desktop interface is in Japanese.
+Switch SteamVR controller bindings per app with **left View + right Menu** on Steam Frame. VRChat comes with two presets for gestures and finger tracking. Choose **Automatic**, **日本語** or **English** under **Settings → Appearance → Language** (v0.2.0 and later).
 
-![Home with the VRChat finger tracking profile selected](docs/images/home.png)
+![Home with the VRChat finger tracking profile selected](docs/images/en-home.png)
 
 ## Quick start
 
@@ -12,13 +12,15 @@ Switch SteamVR controller bindings per app with **left View + right Menu** on St
 2. Extract `FrameBindingSwitch-win-x64.zip` from [Windows build](https://github.com/dag-ed/FrameBindingSwitch/actions/workflows/build.yml). Keep `SteamInput` next to `FrameBindingSwitch.exe`. Start SteamVR and run the EXE.
 3. Enable **Avatars Use Finger Tracking** in VRChat. Press **left View + right Menu** or **Ctrl+Alt+F9**. One short pulse means gestures and two mean finger tracking with the default profiles.
 
-Select **元のバインドに戻す** on Home to restore your binding. For one long pulse, see [Troubleshooting](docs/en/troubleshooting.md).
+Select **Restore original binding** on Home to restore your binding. For one long pulse, see [Troubleshooting](docs/en/troubleshooting.md).
 
 [User guide](docs/en/usage.md) · [Build and test](https://github.com/dag-ed/FrameBindingSwitch/blob/main/docs/en/development.md) · [Report an issue](https://github.com/dag-ed/FrameBindingSwitch/issues/new/choose)
 
 ## 日本語
 
-Steam Frame コントローラーの **左 View ＋ 右 Menu** で、アプリごとに登録した SteamVR バインドを切り替えます。VRChat 用に「通常ジェスチャー」と「指追従」の2つを用意しています。
+Steam Frame コントローラーの **左 View ＋ 右 Menu** で、アプリごとに登録した SteamVR バインドを切り替えます。VRChat 用に「通常ジェスチャー」と「指追従」の2つを用意しています。v0.2.0 から「設定 → 外観 → 表示言語」で自動・日本語・English を選べます。
+
+![日本語のホーム画面](docs/images/home.png)
 
 ### クイックスタート
 

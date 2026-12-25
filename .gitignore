@@ -9,6 +9,7 @@ TestResults/
 /FrameBindingSwitch.exe
 /TestRunner.exe
 /preview.png
+/en-*preview.png
 *.log
 *.pdb
 /.build-check/

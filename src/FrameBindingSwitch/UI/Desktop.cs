@@ -11,11 +11,11 @@ using Shape=System.Windows.Shapes;
 using Forms=System.Windows.Forms;
 
 partial class FrameBindingSwitch {
-    static readonly string[][] groups={
-        new[]{"操作・デバイス","pad:ゲームパッド","hand:手","headset:VRヘッドセット","keyboard:キーボード","mouse:マウス","aim:照準"},
-        new[]{"撮影・交流","cam:カメラ","video:ビデオ","mic:マイク","music:音楽","chat:チャット","people:グループ"},
-        new[]{"シンボル","layers:レイヤー","star:星","heart:ハート","bolt:稲妻","moon:月","home:家"},
-    };
+    static string[][] groups {get{return new[]{
+        new[]{T("Devices"),"pad:"+T("Gamepad"),"hand:"+T("Hand"),"headset:"+T("Headset"),"keyboard:"+T("Keyboard"),"mouse:"+T("Mouse"),"aim:"+T("Aim")},
+        new[]{T("Media"),"cam:"+T("Camera"),"video:"+T("Video"),"mic:"+T("Mic"),"music:"+T("Music"),"chat:"+T("Chat"),"people:"+T("People")},
+        new[]{T("Symbols"),"layers:"+T("Layers"),"star:"+T("Star"),"heart:"+T("Heart"),"bolt:"+T("Bolt"),"moon:"+T("Moon"),"home:"+T("House")},
+    };}}
     static readonly Dictionary<string,string> glyphs=new Dictionary<string,string>{
         {"home","M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"},
         {"layers","M2 7l10-5 10 5-10 5Z M2 12l10 5 10-5 M2 17l10 5 10-5"},
@@ -65,7 +65,7 @@ partial class FrameBindingSwitch {
     Border graphic;
     Window quick;
     int page;
-    readonly string[] titles={"ホーム","プロファイル","入力設定","設定"};
+    string[] titles {get{return new[]{T("Home"),T("Profiles"),T("Input"),T("Settings")};}}
     static string Symbol(Profile p){
         return p.Icon!=null&&glyphs.ContainsKey(p.Icon)?p.Icon:p.Binding==With?"hand":p.Binding==Without?"pad":"layers";
     }
@@ -126,9 +126,9 @@ partial class FrameBindingSwitch {
             GlassFrameThickness=new Thickness(0),ResizeBorderThickness=new Thickness(5),UseAeroCaptionButtons=false});
         shell=new Grid{Background=bg};
         var frame=new DockPanel();
-        var controls=Row(Tool("min","最小化",()=>WindowState=WindowState.Minimized),
-            Tool("max","最大化 / 元に戻す",()=>WindowState=WindowState==WindowState.Normal?WindowState.Maximized:WindowState.Normal),
-            Tool("close","閉じる",Close));
+        var controls=Row(Tool("min",T("Minimize"),()=>WindowState=WindowState.Minimized),
+            Tool("max",T("Maximize"),()=>WindowState=WindowState==WindowState.Normal?WindowState.Maximized:WindowState.Normal),
+            Tool("close",T("Close"),Close));
         WindowChrome.SetIsHitTestVisibleInChrome(controls,true);
         var title=Box(Pair(Row(Space(Glyph("logo",26,mint),22,0,10),Txt("FrameBindingSwitch",16,ink,true)),Space(controls,0,0,8)),rail,0,0,false);
         title.Height=48;DockPanel.SetDock(title,Dock.Top);frame.Children.Add(title);
@@ -141,14 +141,14 @@ partial class FrameBindingSwitch {
             navigation.Add(b);DockPanel.SetDock(b,i==3?Dock.Bottom:Dock.Top);
             side.Children.Add(Space(b,12,i==0?24:3,12,i==3?16:0));
         }
-        var q=Space(Cmd("クイックパネル",Quick,false,"tray",muted),14,0,6,4);
+        var q=Space(Cmd(T("Quick"),Quick,false,"tray",muted),14,0,6,4);
         DockPanel.SetDock(q,Dock.Bottom);side.Children.Add(q);
         frame.Children.Add(side);
         frame.SizeChanged+=delegate{
             bool small=frame.ActualWidth<840;
             side.Width=small?64:196;
-            q.Content=small?(UIElement)Glyph("tray",19,muted):Row(Space(Glyph("tray",17,muted),0,0,8),Txt("クイックパネル",14,muted));
-            q.ToolTip="クイックパネル";
+            q.Content=small?(UIElement)Glyph("tray",19,muted):Row(Space(Glyph("tray",17,muted),0,0,8),Txt(T("Quick"),14,muted));
+            q.ToolTip=T("Quick");
             foreach(var b in navigation)((StackPanel)b.Content).Children[1].Visibility=small?Visibility.Collapsed:Visibility.Visible;
         };
         heading=Txt("",26,ink,true);link=Txt("",13,muted);
@@ -162,7 +162,7 @@ partial class FrameBindingSwitch {
         shell.Children.Add(shade);Content=shell;
         HomePage();ManagePage();InputPage();SettingsPage();
         ShowChoices();Navigate(page);ShowLink();Lock(busy);
-        if(verified)Render();else Error("SteamVR を起動すると自動で接続します。");
+        if(verified)Render();else Error(T("WaitingHint"));
     }
     void AddPage(FrameworkElement p){body.Children.Add(Scroll(Space(p,30,0,30,22)));}
     void Navigate(int n){
@@ -178,7 +178,7 @@ partial class FrameBindingSwitch {
         }
     }
     void ShowLink(){
-        link.Text=connected?"●   SteamVR 接続済み":serverSeen?"○   SteamVR 接続中":"○   SteamVR 待機中";
+        link.Text=connected?T("Connected"):serverSeen?T("Connecting"):T("Waiting");
         link.Foreground=connected?mint:muted;startup.IsEnabled=connected&&!busy&&!changingStartup;
     }
     Button AppButton(){
@@ -186,11 +186,11 @@ partial class FrameBindingSwitch {
     }
     void AppTitle(Button b){
         b.Content=Pair(Pair(Txt(AppName(),16,ink,true),Space(Glyph(App==DefaultApp?"chat":"layers",23),0,0,14),true),
-            Row(Space(Txt("対象アプリ",12,muted),0,0,13),Glyph("down",16,muted)));b.ToolTip=App;
+            Row(Space(Txt(T("TargetApp"),12,muted),0,0,13),Glyph("down",16,muted)));b.ToolTip=App;
     }
     void HomePage(){
         target=AppButton();
-        status=Txt("確認中",26,Brushes.White,true);
+        status=Txt(T("Checking"),26,Brushes.White,true);
         var accent=Paint("#71E8CD");
         caption=Txt("",13,accent,true);
         graphic=new Border{Width=140,VerticalAlignment=VerticalAlignment.Center};
@@ -203,15 +203,15 @@ partial class FrameBindingSwitch {
         layer.Children.Add(Pair(label,graphic));
         var hero=Box(layer,new LinearGradientBrush(Color.FromRgb(33,49,58),Color.FromRgb(20,71,67),0),0,13);
         hero.Height=128;hero.Padding=new Thickness(23,0,23,0);hero.BorderBrush=Paint("#3A585B");
-        edit=Cmd("編集",()=>Navigate(1),false,"edit",mint);
+        edit=Cmd(T("Edit"),()=>Navigate(1),false,"edit",mint);
         choices=Stack();
-        restore=Cmd("元のバインドに戻す",()=>Run(4),false,"undo",muted);
+        restore=Cmd(T("Restore"),()=>Run(4),false,"undo",muted);
         var shortcut=Btn(Row(Box(Txt("View",12),panel,5,5),Txt("  +  ",13,muted),Box(Txt("Menu",12),panel,5,5),
-            Space(Txt("次へ",13,muted),10)),()=>Run(1),false,"次のプロファイルへ  ·  初期割り当て");
-        refresh=Tool("refresh","更新",()=>Run(0));
+            Space(Txt(T("Next"),13,muted),10)),()=>Run(1),false,T("NextTip"));
+        refresh=Tool("refresh",T("Refresh"),()=>Run(0));
         info=Txt("",12,muted);info.TextWrapping=TextWrapping.Wrap;
         var foot=Pair(shortcut,restore);
-        AddPage(Stack(target,Space(hero,0,15),Space(Pair(Txt("プロファイル",16,ink,true),edit),0,13,0,5),choices,
+        AddPage(Stack(target,Space(hero,0,15),Space(Pair(Txt(T("Profiles"),16,ink,true),edit),0,13,0,5),choices,
             Space(new Border{Background=line,Height=1},0,14,0,8),foot,Space(Pair(info,refresh),5,5,0,0)));
     }
     Button Choice(int n){return cards[n];}
@@ -221,25 +221,25 @@ partial class FrameBindingSwitch {
         var tiles=new UniformGrid{Columns=2,Margin=new Thickness(-5,0,-5,0)};
         for(int i=0;i<profiles.Count;i++){
             int n=i;
-            var b=Space(Btn(null,()=>Run(SlotKey(n)),true,profiles[i].Label),5,5,5,5);
+            var b=Space(Btn(null,()=>Run(SlotKey(n)),true,profiles[i].Name()),5,5,5,5);
             b.Height=86;cards.Add(b);tiles.Children.Add(b);
         }
         if(cards.Count>0)choices.Children.Add(tiles);
-        else choices.Children.Add(Txt("「編集」からバインドを登録してください。",14,muted));
+        else choices.Children.Add(Txt(T("EmptyHint"),14,muted));
         ListProfiles();MarkChoice(verified?mode:-1);
     }
     void MarkChoice(int current){
         if(current>=profiles.Count)current=-1;
-        caption.Text=current<0?"プロファイル":"✓   適用中    /    プロファイル "+(current+1);
+        caption.Text=current<0?T("Profiles"):T("ActiveProfile")+(current+1);
         graphic.Child=Glyph(current<0?"layers":Symbol(profiles[current]),72,Paint("#67D2BD"));
         for(int i=0;i<cards.Count;i++){
             bool active=i==current;
             var b=cards[i];var p=profiles[i];
             b.BorderBrush=active?mint:line;b.Background=active?tint:panel;
-            var text=Stack(Txt((i+1).ToString("00"),12,muted),Space(Txt(p.Label,16,ink,true),0,2));
+            var text=Stack(Txt((i+1).ToString("00"),12,muted),Space(Txt(p.Name(),16,ink,true),0,2));
             var icon=Box(Glyph(Symbol(p),23,active?mint:ink),active?tint:Paint("#218194AD"),9,9,false);
             b.Content=Pair(Pair(text,Space(icon,0,0,13),true),Txt(active?"✓":"",17,mint,true));
-            flags[i].Text=active?"✓ 適用中":"";
+            flags[i].Text=active?T("Active"):"";
         }
         if(quick!=null)FillQuick();
     }
@@ -265,17 +265,17 @@ partial class FrameBindingSwitch {
         FillQuick();w.Show();w.Activate();
     }
     void FillQuick(){
-        var p=Stack(Pair(Row(Space(Glyph("logo",23,mint),0,0,8),Txt(Title,16,ink,true)),Tool("gear","設定",()=>{Reveal();Navigate(3);})),
+        var p=Stack(Pair(Row(Space(Glyph("logo",23,mint),0,0,8),Txt(Title,16,ink,true)),Tool("gear",T("Settings"),()=>{Reveal();Navigate(3);})),
             Space(Txt(link.Text,13,muted),0,3,0,12),Space(Cmd(AppName(),()=>{Reveal();ChooseApp();},true,"layers"),0,0,0,8));
         for(int i=0;i<profiles.Count;i++){
             int n=i;bool on=verified&&mode==i;
-            var b=Cmd(profiles[i].Label+(on?"   ✓":""),()=>Run(SlotKey(n)),false,Symbol(profiles[i]),on?mint:ink);
+            var b=Cmd(profiles[i].Name()+(on?"   ✓":""),()=>Run(SlotKey(n)),false,Symbol(profiles[i]),on?mint:ink);
             b.IsEnabled=verified;if(on)b.Background=tint;p.Children.Add(b);
         }
         if(!verified)p.Children.Add(Txt(status.Text,13,muted));
-        var back=Cmd("元のバインドに戻す",()=>Run(4),false,"undo");
+        var back=Cmd(T("Restore"),()=>Run(4),false,"undo");
         back.IsEnabled=ownsSelection;
-        p.Children.Add(Space(back,0,12));p.Children.Add(Cmd("メイン画面を開く",Reveal,false,"out"));
+        p.Children.Add(Space(back,0,12));p.Children.Add(Cmd(T("OpenMain"),Reveal,false,"out"));
         quick.Content=Scroll(Box(p,bg,16));
     }
 }

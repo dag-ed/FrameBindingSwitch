@@ -20,12 +20,12 @@ partial class FrameBindingSwitch {
     bool busy,closing,serverSeen,switching,editing,verified,autoLaunch,connected;
     int queued;
     DateTime nextRead,nextConnect;
-    string keyHelp="";
     IntPtr handle;
     bool disposed,forceRestore;
     [DllImport("user32.dll")]static extern bool RegisterHotKey(IntPtr hwnd,int id,uint mod,uint key);
     [DllImport("user32.dll")]static extern bool UnregisterHotKey(IntPtr hwnd,int id);
     void LoadApps(){
+        keys.Clear();
         keys["VRChat"]=DefaultApp;
         try{
             var mf=Parse(File.ReadAllText(@"C:\Program Files (x86)\Steam\config\steamapps.vrmanifest"));
@@ -35,7 +35,7 @@ partial class FrameBindingSwitch {
                 string title=key;
                 if(item.ContainsKey("strings")){
                     var names=(Obj)item["strings"];
-                    foreach(string lang in new[]{"ja_jp","en_us"})if(names.ContainsKey(lang)){title=(string)((Obj)names[lang])["name"];break;}
+                    foreach(string lang in strings==japanese?new[]{"ja_jp","en_us"}:new[]{"en_us","ja_jp"})if(names.ContainsKey(lang)){title=(string)((Obj)names[lang])["name"];break;}
                 }
                 keys[title+"  ·  "+key.Substring(10)]=key;
             }
@@ -44,8 +44,8 @@ partial class FrameBindingSwitch {
     }
     string AppName(){return keys.FirstOrDefault(p=>p.Value==App).Key??App;}
     FrameBindingSwitch(bool auto){
-        LoadApps();
         LoadPreferences();
+        LoadApps();
         Title="FrameBindingSwitch";
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
         Width=Math.Min(1000,SystemParameters.WorkArea.Width);
@@ -66,8 +66,8 @@ partial class FrameBindingSwitch {
         };
         tray.DoubleClick+=delegate{Reveal();};
         var menu=new Forms.ContextMenuStrip();
-        menu.Items.Add("FrameBindingSwitch を開く",null,delegate{Reveal();});
-        menu.Items.Add("元に戻して終了",null,delegate{RestoreAndQuit();});
+        menu.Items.Add(T("OpenTray"),null,delegate{Reveal();});
+        menu.Items.Add(T("Quit"),null,delegate{RestoreAndQuit();});
         tray.ContextMenuStrip=menu;tray.Visible=true;
         if(auto){ShowInTaskbar=false;Opacity=0;}
         SourceInitialized+=delegate{
@@ -124,10 +124,10 @@ partial class FrameBindingSwitch {
         ShowLink();
         if(input.Listening){
             int m=input.Mask;
-            buttons.Text=m<=0?"入力なし  ·  SteamVR の FrameBindingSwitch バインドを確認":
-                "受付中    "+String.Join("    ",new[]{"次へ","1番","2番"}.Where((s,i)=>(m&(1<<i))!=0));
+            buttons.Text=m<=0?T("NoInput"):
+                T("Listening")+String.Join("    ",new[]{T("Next"),T("SlotOne"),T("SlotTwo")}.Where((s,i)=>(m&(1<<i))!=0));
         }
-        if(!live&&!editing&&!busy&&status.Text!="状態未確認")Error("SteamVR を起動すると自動で接続します。");
+        if(!live&&!editing&&!busy&&status.Text!=T("Unknown"))Error(T("WaitingHint"));
         if(live&&!busy&&!editing&&DateTime.Now>=nextRead)Run(0);
     }
     void ShowStartup(bool active){autoLaunch=active;SetSwitch(startup,active);}
@@ -146,7 +146,7 @@ partial class FrameBindingSwitch {
                 if(current==wanted){ShowStartup(current);return;}
                 if(i<3)input.AutoLaunch(wanted);
             }
-            Warn("SteamVR の自動起動設定を確認できません。");
+            Warn(T("StartupFailed"));
         }catch(Exception e){Warn(e.Message);}
         finally{changingStartup=false;startup.IsEnabled=connected&&!busy;}
     }
@@ -159,7 +159,7 @@ partial class FrameBindingSwitch {
     void Lock(bool value){
         busy=value;
         target.IsEnabled=manageTarget.IsEnabled=refresh.IsEnabled=edit.IsEnabled=!value;
-        management.IsEnabled=!value;
+        management.IsEnabled=languageButton.IsEnabled=!value;
         startup.IsEnabled=!value&&connected&&!changingStartup;
         choices.IsEnabled=!value&&verified;
         restore.IsEnabled=!value&&ownsSelection;
@@ -168,16 +168,16 @@ partial class FrameBindingSwitch {
     void Render(){
         verified=true;
         status.Text=displayMode;
-        info.Text=profileName+"  ·  "+DateTime.Now.ToString("HH:mm:ss")+" 確認";
-        info.ToolTip=App+"  /  "+(ownsSelection?"FrameBindingSwitch 適用中":"元の設定");
+        info.Text=profileName+"  ·  "+String.Format(T("Checked"),DateTime.Now.ToString("HH:mm:ss"));
+        info.ToolTip=App+"  /  "+(ownsSelection?T("Managed"):T("Original"));
         MarkChoice(mode);
         if(!test)tray.Text="FrameBindingSwitch  ·  "+displayMode;
     }
     void Error(string message){
         verified=false;
-        status.Text="状態未確認";info.Text=message;info.ToolTip=message;
+        status.Text=T("Unknown");info.Text=message;info.ToolTip=message;
         MarkChoice(-1);
-        if(!test)tray.Text="FrameBindingSwitch  ·  状態未確認";
+        if(!test)tray.Text=T("TrayUnknown");
     }
     // Compose requests on the UI thread. A full cycle cancels, an explicit
     // destination supersedes earlier requests, and quit always wins.
@@ -196,7 +196,7 @@ partial class FrameBindingSwitch {
         if(busy||closing){if(switching&&key!=4)queued=Pending(queued,key);return;}
         switching=true;
         Lock(true);
-        if(key!=0)status.Text="切り替え中…";
+        if(key!=0)status.Text=T("Switching");
         try{
             bool changed=await Task.Run(()=>Apply(key));
             Render();
@@ -226,7 +226,7 @@ partial class FrameBindingSwitch {
                 string old=App;Target(key);
                 try{Save(Settings,key);}catch{Target(old);throw;}
             });
-            ShowChoices();Error("対象を保存しました。SteamVR の接続待ちです。");
+            ShowChoices();Error(T("TargetSaved"));
         }catch(Exception e){nextRead=DateTime.MinValue;Warn(e.Message);return;}
         finally{
             Lock(false);
@@ -263,7 +263,7 @@ partial class FrameBindingSwitch {
         Lock(true);
         try{if(ownsSelection&&(forceRestore||prefs.RestoreOnExit))await Task.Run((Action)Restore);}
         catch(Exception e){
-            if(!input.Quitting&&MessageBox.Show(e.Message+"\n復元できませんでした。このまま終了しますか？",Title,MessageBoxButton.YesNo)!=MessageBoxResult.Yes){forceRestore=false;Lock(false);return;}
+            if(!input.Quitting&&MessageBox.Show(e.Message+T("QuitConfirm"),Title,MessageBoxButton.YesNo)!=MessageBoxResult.Yes){forceRestore=false;Lock(false);return;}
         }
         closing=true;Close();
     }

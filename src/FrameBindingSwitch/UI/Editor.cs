@@ -18,7 +18,7 @@ partial class FrameBindingSwitch {
     void Drawer(string title,FrameworkElement fields,UIElement actions){
         editing=true;
         var content=new DockPanel();
-        var header=Space(Pair(Txt(title,18,ink,true),Tool("close","閉じる",Dismiss)),0,0,0,15);
+        var header=Space(Pair(Txt(title,18,ink,true),Tool("close",T("Close"),Dismiss)),0,0,0,15);
         DockPanel.SetDock(header,Dock.Top);content.Children.Add(header);
         if(actions!=null){
             DockPanel.SetDock(actions,Dock.Bottom);content.Children.Add(actions);
@@ -53,8 +53,8 @@ partial class FrameBindingSwitch {
         field.TextChanged+=delegate{search();};
         field.KeyDown+=delegate(object sender,KeyEventArgs e){if(e.Key==Key.Enter)SaveTarget(field.Text);};
         search();
-        Drawer("対象アプリ",Stack(Txt("名前で検索、または Steam App ID・アプリキーを入力",13,muted),
-            Space(Pair(field,Space(Primary("適用",()=>SaveTarget(field.Text)),8)),0,8,0,15),results),null);
+        Drawer(T("TargetApp"),Stack(Txt(T("SearchHint"),13,muted),
+            Space(Pair(field,Space(Primary(T("Apply"),()=>SaveTarget(field.Text)),8)),0,8,0,15),results),null);
         field.Focus();
     }
     void ManagePage(){
@@ -63,18 +63,18 @@ partial class FrameBindingSwitch {
     }
     void ListProfiles(){
         management.Children.Clear();flags.Clear();
-        management.Children.Add(Space(Pair(Txt("切り替え順",16,ink,true),Primary("＋ 新規作成",()=>Edit(-1))),0,20,0,10));
+        management.Children.Add(Space(Pair(Txt(T("Order"),16,ink,true),Primary(T("New"),()=>Edit(-1))),0,20,0,10));
         for(int i=0;i<profiles.Count;i++){
             int n=i;var p=profiles[i];
             var flag=Txt("",12,mint);flags.Add(flag);
-            var more=Tool("more","操作",()=>ProfileMenu(n));
-            var desc=Stack(Txt(p.Label,15,ink,true),Txt(KindLabel(p),12,muted));
+            var more=Tool("more",T("Actions"),()=>ProfileMenu(n));
+            var desc=Stack(Txt(p.Name(),15,ink,true),Txt(KindLabel(p),12,muted));
             var grip=Space(Glyph("grip",20,muted),0,0,10);grip.Cursor=Cursors.SizeNS;
             grip.MouseMove+=delegate(object sender,MouseEventArgs e){
                 if(e.LeftButton==MouseButtonState.Pressed)DragDrop.DoDragDrop(grip,new DataObject("FrameBindingSwitch.Profile",n),DragDropEffects.Move);
             };
             var leading=Row(grip,Space(Txt((n+1).ToString("00"),13,muted),0,0,12),Glyph(Symbol(p),23));
-            var row=Box(Pair(Pair(Btn(desc,()=>Edit(n),false,p.Label),leading,true),Row(flag,more)),panel,10);
+            var row=Box(Pair(Pair(Btn(desc,()=>Edit(n),false,p.Name()),leading,true),Row(flag,more)),panel,10);
             row.AllowDrop=true;
             row.Drop+=delegate(object sender,DragEventArgs e){
                 object from=e.Data.GetData("FrameBindingSwitch.Profile");
@@ -82,13 +82,13 @@ partial class FrameBindingSwitch {
             };
             management.Children.Add(Space(row,0,0,0,6));
         }
-        var tip=Txt("左端のハンドルをドラッグして並べ替えます。",13,muted);tip.TextWrapping=TextWrapping.Wrap;
+        var tip=Txt(T("Reorder"),13,muted);tip.TextWrapping=TextWrapping.Wrap;
         management.Children.Add(Space(tip,0,8,0,14));
         if(Presets().Any(p=>!profiles.Any(x=>x.Binding==p.Binding)))
-            management.Children.Add(Cmd("指追従プリセットを追加",AddPresets,true,"plus"));
+            management.Children.Add(Cmd(T("AddPresets"),AddPresets,true,"plus"));
     }
     string KindLabel(Profile p){
-        return p.Binding==With?"自動生成・指追従あり":p.Binding==Without?"自動生成・指追従なし":"既存のバインド";
+        return p.Binding==With?T("AutoOn"):p.Binding==Without?T("AutoOff"):T("Existing");
     }
     void ProfileMenu(int i){
         var menu=new ContextMenu{Background=panel,Foreground=ink,BorderBrush=line};
@@ -97,13 +97,13 @@ partial class FrameBindingSwitch {
             item.Click+=delegate{if(!busy&&!editing&&i<profiles.Count)action();};
             menu.Items.Add(item);
         };
-        add("適用",()=>Run(SlotKey(i)),verified);
-        add("編集",()=>Edit(i),true);
-        add("複製して別の切り替え先を登録",()=>Edit(i,true),true);
-        add("上へ",()=>MoveProfile(i,i-1),i>0);
-        add("下へ",()=>MoveProfile(i,i+1),i+1<profiles.Count);
-        add("削除",delegate{
-            if(MessageBox.Show(this,profiles[i].Label+" を一覧から削除しますか？\n元のバインドファイルは残ります。",Title,MessageBoxButton.YesNo)==MessageBoxResult.Yes)
+        add(T("Apply"),()=>Run(SlotKey(i)),verified);
+        add(T("Edit"),()=>Edit(i),true);
+        add(T("Duplicate"),()=>Edit(i,true),true);
+        add(T("MoveUp"),()=>MoveProfile(i,i-1),i>0);
+        add(T("MoveDown"),()=>MoveProfile(i,i+1),i+1<profiles.Count);
+        add(T("Delete"),delegate{
+            if(MessageBox.Show(this,String.Format(T("ConfirmDelete"),profiles[i].Name()),Title,MessageBoxButton.YesNo)==MessageBoxResult.Yes)
                 DeleteProfile(i);
         },true);
         menu.IsOpen=true;
@@ -126,7 +126,7 @@ partial class FrameBindingSwitch {
             var previous=mode>=0&&mode<profiles.Count?profiles[mode]:null;
             SaveProfiles(list);
             mode=previous==null?-1:list.FindIndex(p=>Same(p.Binding,previous.Binding));
-            if(verified)displayMode=mode>=0?profiles[mode].Label:"未登録のバインド";
+            if(verified)displayMode=mode>=0?profiles[mode].Name():T("Unlisted");
             Dismiss();ShowChoices();
             if(verified)Render();
             nextRead=DateTime.MinValue;
@@ -135,10 +135,10 @@ partial class FrameBindingSwitch {
     void Edit(int index,bool copy=false){
         if(busy||editing)return;
         var p=index<0?new Profile{Label="",Binding="",Icon="pad"}:profiles[index];
-        nameField=Field(p.Label+(copy?" のコピー":""));nameField.MaxLength=32;
+        nameField=Field(p.Name()+(copy?T("Copy"):""));nameField.MaxLength=32;
         selectedIcon=Symbol(p);
         var iconName=Txt("",12,mint);
-        var fields=Stack(Txt("表示名"),Space(nameField,0,6,0,13),Pair(Txt("アイコン"),iconName));
+        var fields=Stack(Txt(T("DisplayName")),Space(nameField,0,6,0,13),Pair(Txt(T("Icon")),iconName));
         var icons=new List<Button>();
         foreach(var group in groups){
             fields.Children.Add(Space(Txt(group[0],12,muted),0,6,0,4));
@@ -155,29 +155,29 @@ partial class FrameBindingSwitch {
         }
         UpdateIcons(icons,iconName);
         bindingField=Field(Generated(p.Binding)?"":p.Binding);
-        var fileFields=Stack(Space(Txt("ローカル JSON、Workshop ID、バインド URL",12,muted),0,8,0,5),bindingField,
-            Space(Row(Cmd("現在の設定を取得",ReadCurrent,true),Space(Cmd("ファイルを選択",Browse,true),6)),0,7));
+        var fileFields=Stack(Space(Txt(T("BindingHint"),12,muted),0,8,0,5),bindingField,
+            Space(Row(Cmd(T("Capture"),ReadCurrent,true),Space(Cmd(T("Browse"),Browse,true),6)),0,7));
         var kind=Cmd("",()=>{},true);
         Action<int> select=k=>{
-            bindingKind=k;kind.Content=Pair(Txt(new[]{"既存の SteamVR バインド","自動生成・指追従なし","自動生成・指追従あり"}[k]),Glyph("down",15));
+            bindingKind=k;kind.Content=Pair(Txt(new[]{T("ExistingSteam"),T("AutoOff"),T("AutoOn")}[k]),Glyph("down",15));
             fileFields.Visibility=k==0?Visibility.Visible:Visibility.Collapsed;
         };
         kind.Click+=delegate{
             var popup=new ContextMenu{Background=panel,Foreground=ink,PlacementTarget=kind,Placement=PlacementMode.Bottom};
             int i=0;
-            foreach(var label in new[]{"既存の SteamVR バインド","自動生成・指追従なし","自動生成・指追従あり"}){
+            foreach(var label in new[]{T("ExistingSteam"),T("AutoOff"),T("AutoOn")}){
                 int k=i++;var item=new MenuItem{Header=label};
                 item.Click+=delegate{select(k);};popup.Items.Add(item);
             }
             popup.IsOpen=true;
         };
         select(p.Binding==With?2:p.Binding==Without?1:0);
-        fields.Children.Add(Space(Txt("切り替え先"),0,15,0,6));fields.Children.Add(kind);fields.Children.Add(fileFields);
-        var note=Txt(copy?"複製時は別の切り替え先を指定してください。":"自動生成では元のバインドの Skeleton 出力だけを変更します。",12,muted);
+        fields.Children.Add(Space(Txt(T("Destination")),0,15,0,6));fields.Children.Add(kind);fields.Children.Add(fileFields);
+        var note=Txt(copy?T("CopyHint"):T("GeneratedHint"),12,muted);
         note.TextWrapping=TextWrapping.Wrap;fields.Children.Add(Space(note,0,10));
-        var actions=Row(Cmd("キャンセル",Dismiss),Space(Primary("保存",()=>SaveEntry(copy?-1:index)),8));
+        var actions=Row(Cmd(T("Cancel"),Dismiss),Space(Primary(T("Save"),()=>SaveEntry(copy?-1:index)),8));
         actions.HorizontalAlignment=HorizontalAlignment.Right;
-        Drawer(index<0||copy?"プロファイルの作成":"プロファイルの編集",fields,Space(actions,0,15));
+        Drawer(index<0||copy?T("CreateProfile"):T("EditProfile"),fields,Space(actions,0,15));
     }
     void UpdateIcons(List<Button> icons,TextBlock label){
         foreach(var b in icons){
@@ -191,6 +191,8 @@ partial class FrameBindingSwitch {
         try{
             var entry=new Profile{Label=nameField.Text.Trim(),Icon=selectedIcon,
                 Binding=bindingKind==1?Without:bindingKind==2?With:BindingUrl(bindingField.Text)};
+            if(index>=0&&profiles[index].DefaultLabel&&profiles[index].Binding==entry.Binding&&profiles[index].Name()==entry.Label)
+                entry.DefaultLabel=true;
             if(!Generated(entry.Binding)&&new Uri(entry.Binding).IsFile)CheckedBinding(entry.Binding);
             var list=new List<Profile>(profiles);
             if(index<0)list.Add(entry);else list[index]=entry;
@@ -198,7 +200,7 @@ partial class FrameBindingSwitch {
         }catch(Exception e){Warn(e.Message);}
     }
     void Browse(){
-        var dialog=new Microsoft.Win32.OpenFileDialog{Filter="SteamVR バインド (*.json)|*.json"};
+        var dialog=new Microsoft.Win32.OpenFileDialog{Filter=T("FileFilter")};
         if(dialog.ShowDialog(this)==true)bindingField.Text=dialog.FileName;
     }
     async void ReadCurrent(){

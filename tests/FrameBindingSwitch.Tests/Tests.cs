@@ -41,18 +41,18 @@ partial class FrameBindingSwitch {
             Check(f.Choice(1).IsEnabled&&f.AppName()=="VRChat","initial GUI");
             mockRead=delegate{throw new System.Net.WebException("unknown app");};
             Click(f.refresh);await Pump(f);
-            Check(!f.Choice(1).IsEnabled&&!f.Choice(0).IsEnabled&&f.status.Text=="状態未確認","unavailable app");
+            Check(!f.Choice(1).IsEnabled&&!f.Choice(0).IsEnabled&&f.status.Text==T("Unknown"),"unavailable app");
             mockRead=delegate{System.Threading.Thread.Sleep(300);throw new System.Net.WebException("timeout",System.Net.WebExceptionStatus.Timeout);};
             Click(f.refresh);
             await System.Threading.Tasks.Task.Delay(30);
             Check(f.busy,"UI did not process while waiting");
             await Pump(f);
-            Check(f.status.Text=="状態未確認"&&!f.Choice(1).IsEnabled,"timeout status");
+            Check(f.status.Text==T("Unknown")&&!f.Choice(1).IsEnabled,"timeout status");
             mockRead=null;
             Click(f.refresh);await Pump(f);Check(f.Choice(1).IsEnabled,"timeout recovery");
             Click(f.Choice(0));await Pump(f);
             Check(mode==0&&f.restore.IsEnabled,"GUI off");
-            Click(f.Choice(1));await Pump(f);Check(mode==1&&f.status.Text=="指追従","GUI on");
+            Click(f.Choice(1));await Pump(f);Check(mode==1&&f.status.Text==T("Tracking"),"GUI on");
             Click(f.restore);await Pump(f);Check(mockUrl==original,"GUI restore");
             Click(f.Choice(0));await Pump(f);
             f.SaveTarget("12345");await Pump(f);
@@ -104,6 +104,50 @@ partial class FrameBindingSwitch {
         Apply(2);Check(Same(mockUrl,custom),"first slot");Restore();
         File.Delete(file);File.Delete(ProfileFile);Target(DefaultApp);
     }
+    static void LanguageTest(){
+        Check(new HashSet<string>(english.Keys).SetEquals(japanese.Keys),"translation keys");
+        foreach(var key in english.Keys)
+            Check(!String.IsNullOrWhiteSpace(english[key])&&!String.IsNullOrWhiteSpace(japanese[key]),"empty "+key);
+        var thread=System.Threading.Thread.CurrentThread;
+        var saved=thread.CurrentUICulture;
+        try{
+            thread.CurrentUICulture=new System.Globalization.CultureInfo("fr-FR");
+            Save(PrefFile,"{\"Light\":true}");
+            Target(DefaultApp);
+            using(var f=new FrameBindingSwitch(false)){
+                Check(f.prefs.Language=="auto"&&f.heading.Text=="Home"&&f.prefs.Light,"legacy preferences");
+                f.Navigate(3);
+                f.ChangeLanguage("ja");
+                Check(f.heading.Text=="設定"&&f.Choice(1).ToolTip.ToString()=="指追従","live Japanese");
+                Check(f.status.Text=="状態未確認"&&groups[0][1]=="pad:ゲームパッド","Japanese status and icon");
+                Apply(3);f.Render();
+                string selected=mockUrl;
+                f.ChangeLanguage("en");
+                Check(f.heading.Text=="Settings"&&f.status.Text=="Finger tracking"&&mockUrl==selected,"live English");
+                Apply(2);Check(displayMode=="Gestures","translated after switch");
+                Restore();
+                f.Edit(0);f.nameField.Text="通常ジェスチャー";f.SaveEntry(0);
+                Check(!profiles[0].DefaultLabel&&profiles[0].Name()=="通常ジェスチャー","custom label");
+            }
+            thread.CurrentUICulture=new System.Globalization.CultureInfo("ja-JP");
+            Target(DefaultApp);
+            using(var f=new FrameBindingSwitch(false)){
+                Check(f.heading.Text=="Home"&&f.prefs.Language=="en"&&f.prefs.Light,"persisted override");
+                string before=File.ReadAllText(ProfileFile);
+                f.ChangeLanguage("auto");
+                Check(f.heading.Text=="ホーム"&&profiles[1].Name()=="指追従","automatic Japanese");
+                f.ChangeLanguage("en");
+                Check(profiles[0].Name()=="通常ジェスチャー"&&File.ReadAllText(ProfileFile)==before,"preserve profiles");
+            }
+            Save(ProfileFile,"[{\"Label\":\"指追従\",\"Binding\":\"@on\"}]");
+            Target(DefaultApp);
+            Check(profiles[0].Name()=="指追従","legacy profile");
+            File.Delete(ProfileFile);
+            File.Delete(PrefFile);
+        }finally{
+            thread.CurrentUICulture=saved;UseLanguage("auto");Target(DefaultApp);
+        }
+    }
     static void Test(string path){
         test=true;
         home=Path.Combine(Path.GetTempPath(),"FrameTest-"+Guid.NewGuid().ToString("N"));
@@ -131,8 +175,13 @@ partial class FrameBindingSwitch {
         Target(DefaultApp);Apply(0);Check(ownsSelection,"resume");
         Restore();Check(mockUrl==src,"restore");
         ProfileTest(src);
-        GuiTest();
-        LayoutTest();
+        LanguageTest();
+        foreach(string language in new[]{"ja","en"}){
+            Save(PrefFile,json.Serialize(new Preferences{Language=language}));
+            UseLanguage(language);Target(DefaultApp);
+            GuiTest();
+            LayoutTest();
+        }
         using(var one=new System.Threading.Mutex(true,InstanceName+".test")){
             bool second=System.Threading.Tasks.Task.Run(delegate{
                 using(var other=new System.Threading.Mutex(false,InstanceName+".test"))return other.WaitOne(0);

@@ -22,24 +22,25 @@ partial class FrameBindingSwitch : Window, IDisposable {
 #if TEST_RUNNER
             if(arg=="--test"){Test(args[1]);return 0;}
 #else
-            if(arg=="--test")throw new ArgumentException("テストは build.ps1 または TestRunner.exe で実行してください。");
+            if(arg=="--test")throw new ArgumentException(T("TestCommand"));
 #endif
             if(arg=="--preview"){Preview();return 0;}
+            UseLanguage(ReadPreferences().Language);
             if(arg=="--enable-startup"||arg=="--disable-startup"||arg=="--startup-status"){
                 using(var input=new SteamInput())input.Startup(arg);
                 return 0;
             }
             using(var mutex=new Mutex(false,InstanceName)){
-                try{Check(mutex.WaitOne(0),"既に起動しています。通知領域の FrameBindingSwitch を開いてください。");}
+                try{Check(mutex.WaitOne(0),T("AlreadyRunning"));}
                 catch(AbandonedMutexException){}
                 if(arg=="--setup"||arg=="--probe"){
                     using(var input=new SteamInput()){
                         input.Start(null);
                         if(arg=="--probe"){for(int i=0;i<100;i++){input.Poll();Thread.Sleep(20);}Console.WriteLine(Request("getactions.json?app_key=local.frameswitch"));return 0;}
-                        Console.WriteLine("入力テスト専用。Esc で終了します。");
+                        Console.WriteLine(T("InputTest"));
                         while(!input.Quitting&&(!Console.KeyAvailable || Console.ReadKey(true).Key!=ConsoleKey.Escape)){
                             int key=input.Poll();
-                            if(key!=0)Console.WriteLine("受信  "+new[]{"","次のプロファイル","プロファイル 1","プロファイル 2"}[key]);
+                            if(key!=0)Console.WriteLine(T("Received")+new[]{"",T("NextProfile"),T("FirstProfile"),T("SecondProfile")}[key]);
                             Thread.Sleep(15);
                         }
                     }
@@ -47,7 +48,7 @@ partial class FrameBindingSwitch : Window, IDisposable {
                 }
                 try{Target(File.Exists(Settings)?File.ReadAllText(Settings):DefaultApp);}
                 catch(InvalidDataException){throw;}
-                catch(Exception ex){Target(DefaultApp);MessageBox.Show("対象設定を読み込めないため VRChat を使用します。\n"+ex.Message,"FrameBindingSwitch");}
+                catch(Exception ex){Target(DefaultApp);MessageBox.Show(T("TargetFallback")+ex.Message,"FrameBindingSwitch");}
                 var desktop=new Application();
                 desktop.ShutdownMode=ShutdownMode.OnMainWindowClose;
                 desktop.Run(new FrameBindingSwitch(arg=="--auto"));

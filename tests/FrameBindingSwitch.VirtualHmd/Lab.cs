@@ -57,7 +57,7 @@ partial class FrameBindingSwitch {
             f.ShowChoices();
             try{
                 await Hold(path,lines,3,350);await Hold(path,lines,0,600);await Pump(f);
-                Check(Same(Current(),normal)&&f.status.Text=="状態未確認","failed switch");
+                Check(Same(Current(),normal)&&f.status.Text==T("Unknown"),"failed switch");
                 Pulses(log,ref skip,1,"0.300");
                 Console.WriteLine("no-op and failure PASS");
             }finally{profiles.RemoveAt(1);f.ShowChoices();}
@@ -230,7 +230,7 @@ partial class FrameBindingSwitch {
                                 await Press(path,lines,n%2,200);await Task.Delay(180);await Pump(f);
                                 int slot=n%3;
                                 string url=slot==0?normal:slot==1?fingers:extra;
-                                Check(Same(Current(),url)&&mode==slot&&f.status.Text==profiles[slot].Label,"profile "+n+" "+f.info.Text);
+                            Check(Same(Current(),url)&&mode==slot&&f.status.Text==profiles[slot].Name(),"profile "+n+" "+f.info.Text);
                                 Console.WriteLine("Profile "+(slot+1)+" "+displayMode+" PASS");
                             }
                         }else if(args.Length>1&&args[1]=="dashboard"){
@@ -246,7 +246,7 @@ partial class FrameBindingSwitch {
                         var total=Stopwatch.StartNew();
                         var originalLines=(string[])lines.Clone();
                         if(!direct)Check((f.input.Mask&1)!=0,"toggle not active");
-                        Console.WriteLine("registered "+f.keyHelp);
+                        Console.WriteLine("registered "+String.Join("  ",f.registeredKeys));
                         for(int i=0;i<count;i++){
                             var sw=Stopwatch.StartNew();
                             long observed=-1;int wanted=(i+1)%2;

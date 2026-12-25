@@ -8,6 +8,12 @@
 
 旧版を「元に戻して終了」で閉じ、同じフォルダーに新版を展開して `FrameBindingSwitch.exe` を起動します。デスクトップのショートカットは新しい EXE を指定してください。登録済みのバインドと設定を引き継ぐため、SteamVR のアプリキー `local.frameswitch`、マニフェスト名 `frameswitch.vrmanifest`、設定フォルダー名は維持しています。フォルダーを移動した場合は SteamVR を起動して `enable-startup.cmd` で再登録します。
 
+## 表示言語（v0.2.0）
+
+「設定 → 外観 → 表示言語」（Settings → Appearance → Language）で選択します。「自動」では起動時の Windows の表示言語が日本語なら日本語、それ以外なら英語になります。「日本語」または「English」を指定するとその場で切り替わり、次回の起動時も設定を引き継ぎます。
+
+新しいプリセットの既定名は表示言語に従います。自分で付けた名前と v0.1.0 で保存済みの名前はそのまま残ります。Windows の標準ダイアログ、システムエラー、SteamVR の表示言語は異なる場合があります。
+
 ## 起動と画面
 
 - FrameBindingSwitch.exe を開く。SteamVR 自動起動が有効なら、SteamVR 起動時に通知領域に常駐する。通知領域のアイコンを左クリックするとクイックパネル、ダブルクリックでメイン画面、右クリックで終了メニューが開く。
@@ -65,7 +71,7 @@ SteamVR のバインド管理で FrameBindingSwitch を選択。既存のアク�
 | ファイル | 内容 |
 |---|---|
 | `target.txt` | 最後に選んだアプリ |
-| `desktop.json` | 外観、振動、キーボード設定 |
+| `desktop.json` | 表示言語、外観、振動、キーボード設定 |
 | `profiles.json` | 表示名、アイコン、切り替え先 |
 | `original.txt` / `selected.txt` | 復元先と適用先の URL |
 | `normal.json` / `fingers.json` | 自動生成したバインドのコピー |

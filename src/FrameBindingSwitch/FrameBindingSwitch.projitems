@@ -15,6 +15,9 @@
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)UI\Theme.xaml">
       <LogicalName>Theme.xaml</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)UI\Strings-*.xaml">
+      <LogicalName>%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
     <Content Include="$(MSBuildThisFileDirectory)..\..\SteamInput\*.json;$(MSBuildThisFileDirectory)..\..\SteamInput\*.vrmanifest">
       <Link>SteamInput\%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

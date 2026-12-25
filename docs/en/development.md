@@ -39,9 +39,13 @@ Tests use private members of partial classes. All three projects share product s
 
 ## Validation
 
-- Automated tests cover restoration, profile editing, timeouts and layout sizes. Review the four sample PNGs generated at the root by `--preview` before copying selected images to `docs/images/`.
+- Automated tests cover restoration, profile editing, timeouts and layout sizes. Review the eight sample PNGs (four per language) generated at the root by `--preview` before copying selected images to `docs/images/`.
 - Run the virtual HMD executable only in the [isolated environment](testing/RESULTS.md) with the test vrserver PID and `chord` or `desktop`. The [regression report](testing/Regression.md) records historical results.
 - Verify perceived haptic strength, in-game behavior and control conflicts on physical hardware.
+
+## Localization
+
+Keep keys and format placeholders in `UI/Strings-en.xaml` and `UI/Strings-ja.xaml` aligned. These WPF dictionaries are embedded in the EXE. Use `T(key)` for application text and leave user data unchanged. Tests cover both languages and the automatic fallback.
 
 ## Versioning
 

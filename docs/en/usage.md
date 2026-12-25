@@ -4,46 +4,52 @@
 
 ## Upgrading from FrameSwitch
 
-Choose **元に戻して終了** (Restore and exit) in the old version. Extract the new build into the same folder and run `FrameBindingSwitch.exe`. Update desktop shortcuts to point to the new EXE. The SteamVR key `local.frameswitch`, manifest name `frameswitch.vrmanifest` and settings folder remain unchanged to preserve bindings and preferences. If you move the folder, run `enable-startup.cmd` while SteamVR is running.
+Choose **Restore and exit** in the old version. Extract the new build into the same folder and run `FrameBindingSwitch.exe`. Update desktop shortcuts to point to the new EXE. The SteamVR key `local.frameswitch`, manifest name `frameswitch.vrmanifest` and settings folder remain unchanged to preserve bindings and preferences. If you move the folder, run `enable-startup.cmd` while SteamVR is running.
+
+## Display language (v0.2.0)
+
+Go to **Settings → Appearance → Language** (設定 → 外観 → 表示言語). **Automatic** follows the Windows display language at launch, using Japanese for Japanese Windows and English otherwise. Choose **日本語** or **English** to override it immediately. The choice is saved across restarts.
+
+New preset names follow the interface. Custom labels and names saved in v0.1.0 stay unchanged. Windows dialogs, system errors and SteamVR may use their own language.
 
 ## Getting around
 
 - Launch FrameBindingSwitch.exe. With SteamVR startup enabled it starts in the system tray. Click the tray icon for the quick panel, double-click for the main window or right-click for exit options.
-- The target (**対象アプリ**) defaults to VRChat. Click its name to search. Choosing a result switches immediately. For manual entry, type a Steam App ID such as `438100` or an app key such as `steam.app.438100` and select **適用** (Apply).
+- The target (**Target app**) defaults to VRChat. Click its name to search. Choosing a result switches immediately. For manual entry, type a Steam App ID such as `438100` or an app key such as `steam.app.438100` and select **Apply**.
 - Only one target is active. Launching or focusing a game does not change it. If a managed binding is still selected for the old target, FrameBindingSwitch restores it before saving the new target. The choice persists across restarts.
 - Select a profile card on Home. Use the bottom-right refresh button to read the current selection, or wait about ten seconds for automatic refresh. Home reports SteamVR's selection. Check the game separately for visual results.
-- **元のバインドに戻す** restores the binding selected before switching. By default, × hides the window in the tray. **元に戻して終了** restores the binding and exits.
-- In **設定** (Settings), configure SteamVR startup, the close button, restoration on exit and the light theme. Changing startup requires a SteamVR connection. Run `enable-startup.cmd` again after moving the folder.
+- **Restore original binding** restores the binding selected before switching. By default, × hides the window in the tray. **Restore and exit** restores the binding and exits.
+- In **Settings**, configure SteamVR startup, the close button, restoration on exit and the light theme. Changing startup requires a SteamVR connection. Run `enable-startup.cmd` again after moving the folder.
 
-![Settings](../images/settings.png)
+![Settings](../images/en-settings.png)
 
 ## VRChat presets
 
-1. **通常ジェスチャー** (Gestures) disables Skeleton output on both hands.
-2. **指追従** (Finger tracking) enables Skeleton output on both hands.
+1. **Gestures** disables Skeleton output on both hands.
+2. **Finger tracking** enables Skeleton output on both hands.
 
 Enable **Controls → Avatars Use Finger Tracking** in VRChat. Both presets copy the binding selected when you start switching. They preserve all other settings, including unassigned Grip Touch, buttons and Disable Gesture Tracked. Avatar Tracking Control can also affect finger movement.
 
 ## Editing profiles
 
-1. Select **編集** (Edit) on Home or open **プロファイル** (Profiles) and click a name. Set the label and icon, then choose **保存** (Save). Older entries without icons get one based on their type.
-2. Choose **新規作成** (New) or an existing entry, then **既存の SteamVR バインド** (Existing SteamVR binding). Select a binding in SteamVR and click **現在の設定を取得** (Capture current settings), browse to a JSON file or enter a Workshop ID or SteamVR binding URL.
+1. Select **Edit** on Home or open **Profiles** and click a name. Set the label and icon, then choose **Save**. Older entries without icons get one based on their type.
+2. Choose **New profile** or an existing entry, then **Existing SteamVR binding**. Select a binding in SteamVR and click **Use current binding**, browse to a JSON file or enter a Workshop ID or SteamVR binding URL.
 3. Drag the left edge or use **…** to move entries up or down. Reordering and deletion save immediately. When duplicating, choose another target binding and name. Direct shortcuts select the first two entries. Removing an entry leaves the source file intact.
-4. Use **指追従プリセットを追加** (Add finger tracking presets) to recreate missing generated entries. New targets other than VRChat start empty. Targets with legacy restoration data retain their original two entries.
+4. Use **Add finger tracking presets** to recreate missing generated entries. New targets other than VRChat start empty. Targets with legacy restoration data retain their original two entries.
 
 Existing bindings are referenced by file or URL and applied as supplied. Use distinct paths for different local files. Workshop references resolve at switch time. Each binding must match the target app and `frame_controller`. Existing bindings work without Skeleton actions. To use generated presets in another app, the original binding must have valid Skeleton assignments.
 
-![Profile editor](../images/editor.png)
+![Profile editor](../images/en-editor.png)
 
 ## Controller and keyboard
 
 Press **left View + right Menu** in either order. The profile advances once when both buttons are down. Holding them does not repeat. Controller shortcuts for profiles 1 and 2 start unassigned.
 
-Both controllers pulse briefly on success. One pulse indicates profile 1, two indicate profile 2 and three indicate any later profile. One long pulse indicates failure. Refreshing or reselecting the same binding produces no feedback. In custom bindings, assign **切り替え結果の振動** to both haptic outputs.
+Both controllers pulse briefly on success. One pulse indicates profile 1, two indicate profile 2 and three indicate any later profile. One long pulse indicates failure. Refreshing or reselecting the same binding produces no feedback. In custom bindings, assign **Profile feedback** to both haptic outputs.
 
 Select FrameBindingSwitch in SteamVR's binding manager. Existing assignments still work because action IDs are unchanged. SteamVR action names are shared across apps. Profile labels and destinations are specific to each target.
 
-Under **入力設定** (Input settings), toggle vibration, adjust strength or click a shortcut field to enter a combination using Ctrl, Alt or Shift.
+Under **Input settings**, toggle vibration, adjust strength or click a shortcut field to enter a combination using Ctrl, Alt or Shift.
 
 | Default shortcut | Action |
 |---|---|
@@ -54,7 +60,7 @@ Under **入力設定** (Input settings), toggle vibration, adjust strength or cl
 
 Inputs during a switch are combined into a final selection. Exit takes priority. Conflicting shortcuts individually fall back to Ctrl+Shift+F5 through F8. Check the screen for actual assignments. To test inputs alone, exit the regular app, run `Setup-FrameBindingSwitch.cmd` and press Esc to finish.
 
-![Input settings](../images/input.png)
+![Input settings](../images/en-input.png)
 
 ## Settings files
 
@@ -63,7 +69,7 @@ VRChat files live directly under `%LOCALAPPDATA%\FrameFingerSwitch`. Other apps 
 | File | Contents |
 |---|---|
 | `target.txt` | Last selected app |
-| `desktop.json` | Appearance, haptics and shortcuts |
+| `desktop.json` | Language, appearance, haptics and shortcuts |
 | `profiles.json` | Labels, icons and destinations |
 | `original.txt` / `selected.txt` | Restoration and selected binding URLs |
 | `normal.json` / `fingers.json` | Generated copies |

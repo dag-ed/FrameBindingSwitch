@@ -10,7 +10,16 @@ partial class FrameBindingSwitch {
         public string Label {get;set;}
         public string Icon {get;set;}
         public string Binding {get;set;}
-        public override string ToString(){return Label;}
+        public bool DefaultLabel {get;set;}
+        public string Name(){
+            if(!DefaultLabel||!Generated(Binding))return Label;
+            string key=Binding==With?"Tracking":"Gestures";
+            if(Label!=japanese[key]&&Label!=english[key])return Label;
+            string translated=T(key);
+            // A customized label takes precedence over a translated default.
+            return profiles.Any(p=>p!=this&&String.Equals(p.Label,translated,StringComparison.OrdinalIgnoreCase))?Label:translated;
+        }
+        public override string ToString(){return Name();}
     }
     static List<Profile> profiles=new List<Profile>();
     static string ProfileFile {get{return Path.Combine(root,"profiles.json");}}
@@ -18,19 +27,19 @@ partial class FrameBindingSwitch {
 
     static List<Profile> Presets(){
         return new List<Profile>{
-            new Profile{Label="通常ジェスチャー",Binding=Without},
-            new Profile{Label="指追従",Binding=With}};
+            new Profile{DefaultLabel=true,Label=T("Gestures"),Binding=Without},
+            new Profile{DefaultLabel=true,Label=T("Tracking"),Binding=With}};
     }
     static bool Generated(string url){return url==With||url==Without;}
     static void ValidateList(List<Profile> list){
-        Check(list!=null,"プロファイル一覧を読み込めません。");
+        Check(list!=null,T("InvalidList"));
         var labels=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var urls=new List<string>();
         foreach(var p in list){
             Check(p!=null&&!String.IsNullOrWhiteSpace(p.Label)&&p.Label.Length<=32&&labels.Add(p.Label.Trim()),
-                "表示名は重複しない1～32文字で指定してください。");
+                T("InvalidLabel"));
             Check(!String.IsNullOrWhiteSpace(p.Binding)&&!urls.Any(t=>Same(t,p.Binding)),
-                "同じ切り替え先がすでに登録されています。");
+                T("DuplicateBinding"));
             urls.Add(p.Binding);
         }
     }
@@ -41,7 +50,7 @@ partial class FrameBindingSwitch {
             var list=json.Deserialize<List<Profile>>(File.ReadAllText(file));
             ValidateList(list);return list;
         }catch(Exception ex){
-            throw new InvalidDataException("プロファイルを読み込めません。設定ファイルを確認してください。\n"+file,ex);
+            throw new InvalidDataException(T("InvalidProfiles")+file,ex);
         }
     }
     static void SaveProfiles(List<Profile> list){
@@ -55,16 +64,16 @@ partial class FrameBindingSwitch {
         Check(Uri.TryCreate(text,UriKind.Absolute,out uri)&&
             ((uri.IsFile&&!uri.IsUnc&&File.Exists(uri.LocalPath))||
             (uri.Scheme.StartsWith("vr-input-",StringComparison.OrdinalIgnoreCase)&&uri.Host.Length>0)),
-            "ローカルJSON、Workshop ID または SteamVR のバインドURLを指定してください。");
+            T("InvalidUrl"));
         string url=uri.IsFile?Url(uri.LocalPath):text;
-        Check(!Own(url),"自動生成ファイルは「指追従」の種類から選択してください。");
+        Check(!Own(url),T("GeneratedFile"));
         return url;
     }
     static Obj CheckedBinding(string url){
         var cfg=ReadConfig(url);
         Check(cfg.ContainsKey("app_key")&&(string)cfg["app_key"]==App&&cfg.ContainsKey("controller_type")&&
             (string)cfg["controller_type"]==Device&&cfg.ContainsKey("bindings")&&cfg["bindings"] is Obj,
-            "切り替え先が対象アプリの Steam Frame 用バインドと一致しません。");
+            T("WrongTarget"));
         return cfg;
     }
     static bool Managed(string url){
@@ -93,14 +102,14 @@ partial class FrameBindingSwitch {
         var cfg=CheckedBinding(now);
         profileName=cfg.ContainsKey("name")?(string)cfg["name"]:App;
         mode=Detect(now,cfg);
-        displayMode=mode>=0?profiles[mode].Label:"未登録のバインド";
+        displayMode=mode>=0?profiles[mode].Name():T("Unlisted");
     }
     static void Restore(){
         string now=Current();
         if(!Managed(now)){ForgetSelection();return;}
         string url=RestoreUrl();
         CheckedBinding(url);
-        Check(Same(Current(),now),"復元中に選択が変更されました。");
+        Check(Same(Current(),now),T("RestoreConflict"));
         if(!Same(now,url))Select(url);
         ForgetSelection();
     }
@@ -109,16 +118,16 @@ partial class FrameBindingSwitch {
         string now=Current();
         Snapshot(now);
         if(key==0)return false;
-        Check(profiles.Count>0,"プロファイルを登録してください。");
+        Check(profiles.Count>0,T("NeedProfile"));
         int index=key==1?(mode+1)%profiles.Count:key<0?(mode-key)%profiles.Count:KeySlot(key);
-        Check(index>=0&&index<profiles.Count,"指定した番号のプロファイルがありません。");
+        Check(index>=0&&index<profiles.Count,T("MissingSlot"));
         var p=profiles[index];
         bool generated=Generated(p.Binding);
         string target=generated?(p.Binding==With?fingers:normal):BindingUrl(p.Binding);
         if(Same(target,now))return false;
         var cfg=CheckedBinding(generated?original:target);
         if(generated)Inspect(cfg,p.Binding==With);
-        Check(Same(Current(),now),"バインドが変更されました。更新して再確認してください。");
+        Check(Same(Current(),now),T("SelectionConflict"));
         Save(state,original);
         if(generated)Save(new Uri(target).LocalPath,json.Serialize(cfg));
         string prior=ownsSelection?now:null;
@@ -130,7 +139,7 @@ partial class FrameBindingSwitch {
             throw;
         }
         if(Same(original,target))ForgetSelection();
-        mode=index;displayMode=p.Label;
+        mode=index;displayMode=p.Name();
         profileName=cfg.ContainsKey("name")?(string)cfg["name"]:App;
         return true;
     }

@@ -9,6 +9,7 @@ try {
         'licenses/OpenVR-LICENSE.txt', 'docs/en/usage.md', 'docs/en/troubleshooting.md',
         'SteamInput/actions.json', 'SteamInput/frame.json', 'SteamInput/frameswitch.vrmanifest',
         'docs/usage.md', 'docs/troubleshooting.md',
+        'docs/images/en-home.png', 'docs/images/en-editor.png', 'docs/images/en-input.png', 'docs/images/en-settings.png',
         'docs/images/home.png', 'docs/images/editor.png', 'docs/images/input.png', 'docs/images/settings.png'
     )
     $sources = @{
