@@ -1,0 +1,52 @@
+{
+  "app_key": "steam.app.438100",
+  "controller_type": "frame_controller",
+  "name": "FrameBindingSwitch test only - synthetic-buttons",
+  "bindings": {
+    "/actions/global": {
+      "skeleton": [
+        {
+          "path": "/user/hand/left/input/skeleton/left",
+          "output": "/actions/global/in/skeletonlefthand"
+        },
+        {
+          "path": "/user/hand/right/input/skeleton/right",
+          "output": "/actions/global/in/skeletonrighthand"
+        }
+      ],
+      "sources": [
+        {
+          "path": "/user/hand/right/input/trigger",
+          "mode": "button",
+          "inputs": {
+            "click": {
+              "output": "/actions/global/in/test_press"
+            }
+          },
+          "parameters": {
+            "click_activate_threshold": "0.68"
+          }
+        }
+      ]
+    },
+    "/actions/fixture": {
+      "sources": [
+        {
+          "path": "/user/hand/right/input/a",
+          "mode": "button",
+          "inputs": {
+            "click": {
+              "output": "/actions/fixture/in/test_preserved"
+            }
+          }
+        }
+      ],
+      "haptics": [
+        {
+          "path": "/user/hand/right/output/haptic",
+          "output": "/actions/fixture/out/test_pulse"
+        }
+      ]
+    }
+  }
+}

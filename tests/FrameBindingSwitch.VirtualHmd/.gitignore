@@ -1,0 +1,7 @@
+run/
+run2/
+*.exe
+*.obj
+*.lib
+*.exp
+*.dll

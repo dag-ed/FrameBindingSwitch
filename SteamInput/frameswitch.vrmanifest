@@ -1,0 +1,21 @@
+{
+  "source": "builtin",
+  "applications": [
+    {
+      "app_key": "local.frameswitch",
+      "launch_type": "binary",
+      "binary_path_windows": "../FrameBindingSwitch.exe",
+      "is_dashboard_overlay": true,
+      "action_manifest_path": "actions.json",
+      "strings": {
+        "en_us": {
+          "name": "FrameBindingSwitch"
+        },
+        "ja_jp": {
+          "name": "FrameBindingSwitch"
+        }
+      },
+      "arguments": "--auto"
+    }
+  ]
+}

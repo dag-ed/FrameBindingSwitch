@@ -1,0 +1,50 @@
+# 開発とテスト
+
+[English](en/development.md)
+
+[README](../README.md) ・ [開発時の規約](../AGENTS.md) ・ [公開前確認](release-checklist.md) ・ [ライセンス](licensing.md)
+
+## 開発環境
+
+Windows x64 で Visual Studio 2022 または Build Tools の .NET デスクトップ開発ツールと .NET Framework 4.7.1 ターゲットパックを使用します。追加の NuGet パッケージは不要です。通常のビルドと模擬テストには SteamVR や HMD は不要です。
+
+Visual Studio では [FrameBindingSwitch.sln](../FrameBindingSwitch.sln) を開き、起動プロジェクトを FrameBindingSwitch、プラットフォームを x64 にします。通常のビルド出力は各プロジェクトの `bin/x64/Debug/` または `bin/x64/Release/` です。
+
+## コマンド
+
+リポジトリのルートで PowerShell を使います。スクリプトの既定は Release です。
+
+| コマンド | 動作 |
+|---|---|
+| `.\build.ps1` | 本体と自動テストをビルドし、テスト成功後にルートの EXE を更新 |
+| `.\build.ps1 -Lab -NoDeploy` | 仮想 HMD 用プロジェクトもビルド。ルートの EXE は更新しない |
+| `.\build.ps1 -Configuration Debug -NoDeploy` | Debug でビルドと自動テスト |
+| `.\package.ps1` | Release のビルドとテスト後、`dist/FrameBindingSwitch-win-x64.zip` を作成し、各ファイルを SHA-256 で照合 |
+
+通常版が動作中の開発には `-NoDeploy` を使います。自動起動をルートの EXE に設定している場合は、終了後に `.\build.ps1` で更新します。製品 EXE からテスト処理を分離したため、個別のテストは `.\TestRunner.exe --test tests\FrameBindingSwitch.Tests\Fixtures\synthetic-with-pose.json` のように実行します。
+
+## 構成
+
+| ディレクトリ | 役割 |
+|---|---|
+| [src/FrameBindingSwitch](../src/FrameBindingSwitch) | WPF 本体。Program.cs がエントリーポイント |
+| [UI](../src/FrameBindingSwitch/UI) | ウィンドウ、編集、設定、プレビュー、埋め込みテーマ |
+| [Profiles](../src/FrameBindingSwitch/Profiles) | プロファイルの検出・保存・復元、Skeleton 操作 |
+| [SteamVR](../src/FrameBindingSwitch/SteamVR) | ローカル API と OpenVR の入力・振動 |
+| [SteamInput](../SteamInput) | ランタイムのマニフェストと初期バインド。自動起動との互換性のためルートに配置 |
+| [tests/FrameBindingSwitch.Tests](../tests/FrameBindingSwitch.Tests) | 一時フォルダーと2種類の自作テスト JSON を使う模擬テスト |
+| [tests/FrameBindingSwitch.VirtualHmd](../tests/FrameBindingSwitch.VirtualHmd) | 仮想 HMD の検証ランナー、ドライバー、検証用データ |
+| [tests/Shared](../tests/Shared) | 両テスト用の UI 操作と待機処理 |
+| [mockup](mockup) | 設計時の HTML と画面例。現行の WPF 画面例は [images](images) に保存 |
+
+現在のテストは partial class の非公開メンバーを使用します。3プロジェクトは [FrameBindingSwitch.projitems](../src/FrameBindingSwitch/FrameBindingSwitch.projitems) で製品ソースを共有し、テスト用の模擬通信は `TEST_RUNNER` が定義された自動テストにだけ含めます。新しいソースディレクトリを追加するときは共有項目も更新してください。
+
+## 検証範囲
+
+- 自動テストはバインドの復元、プロファイル編集、タイムアウト、表示サイズなどを確認します。`--preview` で生成するルートの PNG 4枚はサンプルです。内容を確認してから必要な画面だけを `docs/images/` に反映します。
+- 仮想 HMD 用の EXE は通常環境で起動しないでください。[準備メモ](testing/RESULTS.md) の隔離環境で vrserver の PID と `chord` または `desktop` を指定します。[過去の回帰テスト](testing/Regression.md) は実施当時の結果です。
+- 実際の振動の強さ、ゲーム内の反映、操作の干渉は実機で確認します。
+
+## GitHub Actions
+
+[Windows build](../.github/workflows/build.yml) は手動または `v` で始まるタグの push で実行します。成功した ZIP は Artifacts に14日間保存します。リリース作成と公開範囲の変更は自動化していません。

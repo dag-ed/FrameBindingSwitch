@@ -1,0 +1,23 @@
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{cs,ps1,sln}]
+charset = utf-8-bom
+
+[*.{csproj,props,projitems,xaml,json,yml,yaml}]
+indent_size = 2
+
+[*.sln]
+indent_style = tab
+
+[*.cmd]
+end_of_line = crlf
+
+[*.md]
+trim_trailing_whitespace = false

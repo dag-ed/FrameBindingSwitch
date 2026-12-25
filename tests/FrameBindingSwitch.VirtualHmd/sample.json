@@ -1,0 +1,1 @@
+{"actions":[{"name":"/actions/test/in/hand_l","type":"skeleton","skeleton":"/skeleton/hand/left"},{"name":"/actions/test/in/hand_r","type":"skeleton","skeleton":"/skeleton/hand/right"}],"action_sets":[{"name":"/actions/test","usage":"single"}],"default_bindings":[{"controller_type":"frame_controller","binding_url":"sample-binding.json"}]}

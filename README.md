@@ -1,0 +1,35 @@
+# FrameBindingSwitch
+
+[日本語](#日本語)
+
+Switch SteamVR controller bindings per app with **left View + right Menu** on Steam Frame. VRChat comes with two presets for gestures and finger tracking. The desktop interface is in Japanese.
+
+![Home with the VRChat finger tracking profile selected](docs/images/home.png)
+
+## Quick start
+
+1. Use Windows x64, .NET Framework 4.7.1 or later and SteamVR in its default location.
+2. Extract `FrameBindingSwitch-win-x64.zip` from [Windows build](https://github.com/dag-ed/FrameBindingSwitch/actions/workflows/build.yml). Keep `SteamInput` next to `FrameBindingSwitch.exe`. Start SteamVR and run the EXE.
+3. Enable **Avatars Use Finger Tracking** in VRChat. Press **left View + right Menu** or **Ctrl+Alt+F9**. One short pulse means gestures and two mean finger tracking with the default profiles.
+
+Select **元のバインドに戻す** on Home to restore your binding. For one long pulse, see [Troubleshooting](docs/en/troubleshooting.md).
+
+[User guide](docs/en/usage.md) · [Build and test](https://github.com/dag-ed/FrameBindingSwitch/blob/main/docs/en/development.md) · [Report an issue](https://github.com/dag-ed/FrameBindingSwitch/issues/new/choose)
+
+## 日本語
+
+Steam Frame コントローラーの **左 View ＋ 右 Menu** で、アプリごとに登録した SteamVR バインドを切り替えます。VRChat 用に「通常ジェスチャー」と「指追従」の2つを用意しています。
+
+### クイックスタート
+
+1. Windows x64、.NET Framework 4.7.1 以降、標準フォルダーにインストールした SteamVR を用意します。
+2. [Windows build](https://github.com/dag-ed/FrameBindingSwitch/actions/workflows/build.yml) の成果物 `FrameBindingSwitch-win-x64.zip` を展開し、SteamVR と `FrameBindingSwitch.exe` を起動します。`SteamInput` は EXE の隣に置いてください。
+3. VRChat で **Avatars Use Finger Tracking** をオンにし、**左 View ＋ 右 Menu** または **Ctrl＋Alt＋F9** を押します。初期設定では短い振動1回で通常、2回で指追従です。
+
+元の設定にはホームの「元のバインドに戻す」で戻せます。長い振動が1回あった場合は[復旧手順](docs/troubleshooting.md)を確認してください。
+
+[使い方と設定](docs/usage.md) ・ [ビルドとテスト](https://github.com/dag-ed/FrameBindingSwitch/blob/main/docs/development.md) ・ [不具合を報告](https://github.com/dag-ed/FrameBindingSwitch/issues/new/choose)
+
+---
+
+[zlib License / ライセンス](LICENSE) · [Third-party notices / 第三者の権利表示](THIRD_PARTY_NOTICES.md)

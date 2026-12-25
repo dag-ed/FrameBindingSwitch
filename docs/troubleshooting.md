@@ -1,0 +1,32 @@
+# トラブルシューティング
+
+[English](en/troubleshooting.md)
+
+[ホーム](../README.md) ・ [操作と設定ファイル](usage.md)
+
+## 元のバインドに戻したい
+
+1. ホームで対象アプリを確認し、「元のバインドに戻す」を押します。初期設定では SteamVR の終了通知を受けたときにも復元します。
+2. 強制終了や通信切断の後は、SteamVR と FrameBindingSwitch を再起動して同じ操作を試します。
+3. 復元先が見つからない場合は SteamVR で元のバインドを直接選択し、ホームの更新ボタンで確認します。復旧が終わるまで保存先のファイルは残してください。
+
+## ボタンで反応しない
+
+- ホームで対象アプリと接続状態を確認します。SteamVR の標準インストール先は `C:\Program Files (x86)\Steam\steamapps\common\SteamVR` です。
+- Ctrl＋Alt＋F9 で切り替わる場合は「入力設定」の受付状態と、SteamVR の FrameBindingSwitch バインドを確認します。View と Menu は初期割り当てです。
+- 振動だけ出ない場合はアプリの振動設定と両手への出力割り当てを確認します。
+- 入力だけを調べるには通常版を終了し、`Setup-FrameBindingSwitch.cmd` を実行します。Esc で終了します。
+
+## 長い振動が1回鳴った
+
+ホームのエラー表示を確認します。登録先の JSON が存在するか、対象アプリとコントローラーが一致するか、Workshop に接続できるかを確認してください。自動生成には元のバインドの Skeleton 設定も必要です。
+
+## VRChat で指が動かない
+
+ホームは SteamVR が選択したバインドを示します。VRChat の Avatars Use Finger Tracking と、アバターの Tracking Control による指の制御も確認してください。
+
+## 起動や接続ができない
+
+展開先に `SteamInput` があるか確認します。移動後は SteamVR 起動中に `enable-startup.cmd` で再登録します。FrameBindingSwitch は SteamVR の非公開ローカル API に依存するため、SteamVR の更新で動作が変わることがあります。
+
+[不具合報告](https://github.com/dag-ed/FrameBindingSwitch/issues/new/choose)には再現手順と各バージョンを添え、ログや画像のユーザー名、個人フォルダー、アカウント ID を伏せてください。

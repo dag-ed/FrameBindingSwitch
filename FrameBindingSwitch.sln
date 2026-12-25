@@ -1,0 +1,28 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FrameBindingSwitch", "src\FrameBindingSwitch\FrameBindingSwitch.csproj", "{5D700E95-94AC-45DE-9BD1-E5FAC20ED392}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FrameBindingSwitch.Tests", "tests\FrameBindingSwitch.Tests\FrameBindingSwitch.Tests.csproj", "{0ABC9ACD-D3DA-437F-BF5F-2FFD835CC53A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FrameBindingSwitch.VirtualHmd", "tests\FrameBindingSwitch.VirtualHmd\FrameBindingSwitch.VirtualHmd.csproj", "{AE5F5C04-6D69-4E23-8154-845BEBAE371D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5D700E95-94AC-45DE-9BD1-E5FAC20ED392}.Debug|x64.ActiveCfg = Debug|x64
+		{5D700E95-94AC-45DE-9BD1-E5FAC20ED392}.Debug|x64.Build.0 = Debug|x64
+		{5D700E95-94AC-45DE-9BD1-E5FAC20ED392}.Release|x64.ActiveCfg = Release|x64
+		{5D700E95-94AC-45DE-9BD1-E5FAC20ED392}.Release|x64.Build.0 = Release|x64
+		{0ABC9ACD-D3DA-437F-BF5F-2FFD835CC53A}.Debug|x64.ActiveCfg = Debug|x64
+		{0ABC9ACD-D3DA-437F-BF5F-2FFD835CC53A}.Debug|x64.Build.0 = Debug|x64
+		{0ABC9ACD-D3DA-437F-BF5F-2FFD835CC53A}.Release|x64.ActiveCfg = Release|x64
+		{0ABC9ACD-D3DA-437F-BF5F-2FFD835CC53A}.Release|x64.Build.0 = Release|x64
+		{AE5F5C04-6D69-4E23-8154-845BEBAE371D}.Debug|x64.ActiveCfg = Debug|x64
+		{AE5F5C04-6D69-4E23-8154-845BEBAE371D}.Debug|x64.Build.0 = Debug|x64
+		{AE5F5C04-6D69-4E23-8154-845BEBAE371D}.Release|x64.ActiveCfg = Release|x64
+		{AE5F5C04-6D69-4E23-8154-845BEBAE371D}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+EndGlobal

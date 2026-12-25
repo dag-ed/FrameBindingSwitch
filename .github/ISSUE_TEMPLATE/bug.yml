@@ -1,0 +1,24 @@
+name: 不具合の報告
+description: 切り替え、入力、表示などで発生した問題
+body:
+  - type: markdown
+    attributes:
+      value: ログや画像を添付する前に、ユーザー名、個人フォルダーのパス、アカウント ID を伏せてください。
+  - type: textarea
+    attributes:
+      label: 環境
+      description: FrameBindingSwitch のバージョンまたはコミット、Windows と SteamVR のバージョン、対象アプリ
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 再現手順
+      description: 使用したボタン、キーボード、画面操作と、再現する頻度を記載してください。
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 期待した動作と実際の動作
+      description: 振動回数、エラー、元のバインドに戻せたかも分かれば記載してください。
+    validations:
+      required: true

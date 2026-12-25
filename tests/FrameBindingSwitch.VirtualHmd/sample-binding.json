@@ -1,0 +1,1 @@
+{"app_key":"local.frameswitch.sample","controller_type":"frame_controller","name":"Sample","bindings":{"/actions/test":{"skeleton":[{"path":"/user/hand/left/input/skeleton/left","output":"/actions/test/in/hand_l"},{"path":"/user/hand/right/input/skeleton/right","output":"/actions/test/in/hand_r"}]}}}

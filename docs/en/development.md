@@ -1,0 +1,48 @@
+# Development and testing
+
+[日本語](../development.md) · [README](../../README.md) · [Contributor instructions (Japanese)](../../AGENTS.md) · [Release checklist](release-checklist.md) · [Licensing](licensing.md)
+
+## Requirements
+
+On Windows x64, install Visual Studio 2022 or Build Tools with the .NET desktop development workload and the .NET Framework 4.7.1 targeting pack. No additional NuGet packages are required. Standard builds and mock tests run without SteamVR or an HMD.
+
+Open [FrameBindingSwitch.sln](../../FrameBindingSwitch.sln), set FrameBindingSwitch as the startup project and select x64. Each project builds to `bin/x64/Debug/` or `bin/x64/Release/`.
+
+## Commands
+
+Run PowerShell from the repository root. Release is the default.
+
+| Command | Result |
+|---|---|
+| `.\build.ps1` | Build the app and tests, then update root executables after tests pass |
+| `.\build.ps1 -Lab -NoDeploy` | Also build the virtual HMD runner and leave root executables untouched |
+| `.\build.ps1 -Configuration Debug -NoDeploy` | Build and test in Debug |
+| `.\package.ps1` | Build and test Release, create `dist/FrameBindingSwitch-win-x64.zip` and verify every file using SHA-256 |
+
+Use `-NoDeploy` while running the app. If SteamVR launches the root EXE, close it before running `.\build.ps1` to update it. Tests have their own executable. After deployment, run a single fixture with `.\TestRunner.exe --test tests\FrameBindingSwitch.Tests\Fixtures\synthetic-with-pose.json`.
+
+## Layout
+
+| Directory | Purpose |
+|---|---|
+| [src/FrameBindingSwitch](../../src/FrameBindingSwitch) | WPF app with entry point in Program.cs |
+| [UI](../../src/FrameBindingSwitch/UI) | Windows, editor, preferences, previews and embedded theme |
+| [Profiles](../../src/FrameBindingSwitch/Profiles) | Profile discovery, storage, restoration and Skeleton changes |
+| [SteamVR](../../src/FrameBindingSwitch/SteamVR) | Local API, OpenVR input and haptics |
+| [SteamInput](../../SteamInput) | Runtime manifests and default bindings kept at the root for startup compatibility |
+| [tests/FrameBindingSwitch.Tests](../../tests/FrameBindingSwitch.Tests) | Mock tests using temporary folders and two synthetic JSON fixtures |
+| [tests/FrameBindingSwitch.VirtualHmd](../../tests/FrameBindingSwitch.VirtualHmd) | Virtual HMD runner, driver and test data |
+| [tests/Shared](../../tests/Shared) | Shared UI automation and waits |
+| [mockup](../mockup) | Design HTML and mockups. Current WPF screenshots live in [images](../images) |
+
+Tests use private members of partial classes. All three projects share product sources through [FrameBindingSwitch.projitems](../../src/FrameBindingSwitch/FrameBindingSwitch.projitems). Only automated tests define `TEST_RUNNER` for mock communication. Update the shared items when adding source directories.
+
+## Validation
+
+- Automated tests cover restoration, profile editing, timeouts and layout sizes. Review the four sample PNGs generated at the root by `--preview` before copying selected images to `docs/images/`.
+- Run the virtual HMD executable only in the [isolated environment](testing/RESULTS.md) with the test vrserver PID and `chord` or `desktop`. The [regression report](testing/Regression.md) records historical results.
+- Verify perceived haptic strength, in-game behavior and control conflicts on physical hardware.
+
+## GitHub Actions
+
+[Windows build](../../.github/workflows/build.yml) runs manually or on pushes of tags beginning with `v`. Successful ZIP artifacts are retained for 14 days. Publishing releases and changing visibility are manual steps.

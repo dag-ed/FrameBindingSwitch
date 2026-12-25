@@ -1,0 +1,182 @@
+﻿using System;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Collections.Generic;
+using Obj=System.Collections.Generic.Dictionary<string,object>;
+partial class FrameBindingSwitch {
+    static string mockUrl, mockJson;
+    static Action mockRead;
+    static void LayoutTest(){
+        using(var f=new FrameBindingSwitch(false)){
+            f.ShowInTaskbar=false;f.Opacity=0;f.Show();
+            foreach(double width in new[]{680d,820d,1000d}){
+                f.Width=width;f.Height=width*0.72;
+                for(int i=0;i<4;i++){
+                    f.Navigate(i);f.UpdateLayout();
+                    var viewer=(ScrollViewer)f.body.Children[i];
+                    Check(viewer.ViewportWidth>0&&viewer.ExtentWidth<=viewer.ViewportWidth+1,"layout "+i+" "+width);
+                }
+            }
+            foreach(var group in groups)foreach(string icon in System.Linq.Enumerable.Skip(group,1))f.Glyph(icon.Split(':')[0]);
+            f.prefs.Light=true;f.prefs.Feedback=false;f.prefs.Power=30;f.prefs.Codes[1]=65;
+            f.Store();
+            f.Close();
+        }
+        using(var f=new FrameBindingSwitch(false)){
+            Check(f.prefs.Light&&!f.input.FeedbackEnabled&&f.input.Strength==30&&f.prefs.Codes[1]==65,"preferences");
+            f.ShowInTaskbar=false;f.Opacity=0;f.Show();
+            f.Navigate(1);f.Edit(0);f.UpdateLayout();Check(f.shade.IsVisible,"editor");f.Dismiss();
+            f.ChooseApp();f.UpdateLayout();f.Dismiss();f.Close();
+        }
+        File.Delete(PrefFile);
+    }
+    static void GuiTest(){
+        using(var f=new FrameBindingSwitch(false)){
+            f.ShowInTaskbar=false;f.Opacity=0;
+            Exception failure=null;
+            f.Loaded+=async delegate{
+            try{
+            Click(f.refresh);await Pump(f);
+            Check(f.Choice(1).IsEnabled&&f.AppName()=="VRChat","initial GUI");
+            mockRead=delegate{throw new System.Net.WebException("unknown app");};
+            Click(f.refresh);await Pump(f);
+            Check(!f.Choice(1).IsEnabled&&!f.Choice(0).IsEnabled&&f.status.Text=="状態未確認","unavailable app");
+            mockRead=delegate{System.Threading.Thread.Sleep(300);throw new System.Net.WebException("timeout",System.Net.WebExceptionStatus.Timeout);};
+            Click(f.refresh);
+            await System.Threading.Tasks.Task.Delay(30);
+            Check(f.busy,"UI did not process while waiting");
+            await Pump(f);
+            Check(f.status.Text=="状態未確認"&&!f.Choice(1).IsEnabled,"timeout status");
+            mockRead=null;
+            Click(f.refresh);await Pump(f);Check(f.Choice(1).IsEnabled,"timeout recovery");
+            Click(f.Choice(0));await Pump(f);
+            Check(mode==0&&f.restore.IsEnabled,"GUI off");
+            Click(f.Choice(1));await Pump(f);Check(mode==1&&f.status.Text=="指追従","GUI on");
+            Click(f.restore);await Pump(f);Check(mockUrl==original,"GUI restore");
+            Click(f.Choice(0));await Pump(f);
+            f.SaveTarget("12345");await Pump(f);
+            Check(App=="steam.app.12345"&&mockUrl!=normal&&File.ReadAllText(Settings)==App,"GUI app selection "+App+" "+f.AppName()+" "+f.target.IsEnabled+" "+f.info.Text);
+            f.SaveTarget("VRChat");await Pump(f);
+            Check(App==DefaultApp&&mockUrl==File.ReadAllText(state),"GUI recovery");
+            File.Delete(Settings);
+            }catch(Exception e){failure=e;}finally{f.Close();}
+            };
+            f.ShowDialog();
+            if(failure!=null)throw failure;
+        }
+    }
+    static void ProfileTest(string src){
+        Check(profiles.Count==2&&profiles[0].Binding==Without&&profiles[1].Binding==With,"VRChat preset");
+        var config=Parse(mockJson);
+        foreach(Obj group in ((Obj)config["bindings"]).Values)group.Remove("skeleton");
+        string file=Path.Combine(home,"alternate.json");
+        Save(file,json.Serialize(config));
+        string custom=BindingUrl(file);
+        var list=Presets();list[0].Label="会話";list[1].Label="撮影";
+        list.Add(new Profile{Label="移動用",Binding=custom});SaveProfiles(list);
+        Target(DefaultApp);
+        Check(profiles.Count==3&&profiles[0].Label=="会話","saved profile labels");
+        Check(Pending(1,1)==-2&&Pending(-2,1)==0&&Pending(3,1)==5,"three profile queue");
+        Apply(2);Check(displayMode=="会話","renamed auto");
+        Apply(1);Check(displayMode=="撮影","next");
+        Apply(1);Check(Same(mockUrl,custom)&&displayMode=="移動用","existing without skeleton");
+        Check(File.ReadAllText(file)==json.Serialize(config),"custom file was changed");
+        Target(DefaultApp);Apply(0);Check(mode==2&&ownsSelection,"reload");
+        Apply(1);Check(mode==0,"wrap around");
+        Apply(5);Restore();Check(mockUrl==src&&!File.Exists(Marker),"return to original");
+        Apply(5);mockUrl="external";Restore();Check(mockUrl=="external","manual selection");
+        mockUrl=src;
+        Target("584");Check(profiles.Count==0,"empty app");
+        Target(DefaultApp);Check(profiles.Count==3,"per-app list");
+        bool duplicate=false;
+        try{ValidateList(new List<Profile>{list[0],list[0]});}catch{duplicate=true;}
+        Check(duplicate,"duplicate allowed");
+        using(var f=new FrameBindingSwitch(false)){
+            f.Navigate(1);f.Edit(2);f.nameField.Text="操作用";f.selectedIcon="cam";f.SaveEntry(2);
+            f.MoveProfile(2,1);f.MoveProfile(1,0);
+            f.Edit(1);f.nameField.Text="破棄";f.Dismiss();
+            Check(profiles[1].Label=="会話","discard");
+            f.DeleteProfile(2);f.AddPresets();Check(profiles.Count==3,"presets");
+        }
+        Target(DefaultApp);Check(profiles[0].Icon=="cam","saved icon");
+        Target(DefaultApp);Check(profiles[0].Label=="操作用"&&profiles[0].Binding==custom,"editor order");
+        Apply(2);Check(Same(mockUrl,custom),"first slot");Restore();
+        File.Delete(file);File.Delete(ProfileFile);Target(DefaultApp);
+    }
+    static void Test(string path){
+        test=true;
+        home=Path.Combine(Path.GetTempPath(),"FrameTest-"+Guid.NewGuid().ToString("N"));
+        Target(DefaultApp);
+        string src=Url(Path.GetFullPath(path));
+        mockUrl=src;mockJson=File.ReadAllText(path);
+        string first=normal;
+        Apply(0);Check(!Directory.Exists(home),"read only");
+        Apply(2);Check(mockUrl==normal&&mode==0,"off");
+        Apply(1);Check(mockUrl==fingers&&mode==1,"on");
+        var cfg=ReadConfig(mockUrl);var expected=Parse(mockJson);
+        // Derive expectations independently of Inspect and compare the whole binding.
+        var offExpected=Parse(mockJson);
+        var group=(Obj)((Obj)offExpected["bindings"])["/actions/global"];
+        int count=0;
+        foreach(Obj bone in (System.Collections.IEnumerable)group["skeleton"]){
+            bone["output"]="none";count++;
+        }
+        Check(count==2,"fixture needs both hands");
+        Check(json.Serialize(ReadConfig(normal))==json.Serialize(offExpected),"unexpected normal edit");
+        Check(json.Serialize(cfg)==json.Serialize(expected),"unexpected edit");
+        var recovered=Parse(json.Serialize(offExpected));
+        Inspect(recovered,true);
+        Check(json.Serialize(recovered)==json.Serialize(expected),"VRChat fallback changed other input");
+        Target(DefaultApp);Apply(0);Check(ownsSelection,"resume");
+        Restore();Check(mockUrl==src,"restore");
+        ProfileTest(src);
+        GuiTest();
+        LayoutTest();
+        using(var one=new System.Threading.Mutex(true,InstanceName+".test")){
+            bool second=System.Threading.Tasks.Task.Run(delegate{
+                using(var other=new System.Threading.Mutex(false,InstanceName+".test"))return other.WaitOne(0);
+            }).Result;
+            Check(!second,"mutex contention");
+            one.ReleaseMutex();
+        }
+        Check(Pending(1,1)==0&&Pending(2,1)==3&&Pending(3,1)==2&&Pending(1,2)==2&&Pending(4,1)==4,"queued requests");
+        Apply(2);
+        string selected=mockUrl;
+        File.WriteAllText(state,"not-a-binding");
+        bool corrupt=false;
+        try{Restore();}catch{corrupt=true;}
+        Check(corrupt&&mockUrl==selected,"invalid restore URL accepted");
+        Save(state,src);
+        string valid=mockJson;
+        mockJson=valid.Replace(DefaultApp,"steam.app.99");
+        corrupt=false;try{Restore();}catch{corrupt=true;}
+        Check(corrupt&&mockUrl==selected,"wrong application");
+        mockJson=valid;
+        Restore();
+        mockJson="{broken";
+        corrupt=false;try{Apply(1);}catch{corrupt=true;}
+        Check(corrupt&&mockUrl==src,"broken binding");
+        mockJson=valid;
+        Check(Same(mockUrl,src),"restore after repair");
+        bool invalid=false;
+        try{Target("bad/key?");}catch{invalid=true;}
+        Check(invalid&&App==DefaultApp,"invalid app");
+        Target("12345");Check(normal!=first&&App=="steam.app.12345","isolation");
+        mockJson=mockJson.Replace(DefaultApp,App).Replace("/actions/global","/actions/other").Replace("skeletonlefthand","leftcustom").Replace("skeletonrighthand","rightcustom");
+        profiles=Presets();
+        Apply(2);Check(mode==0,"other off");
+        Apply(3);Check(mode==1&&json.Serialize(ReadConfig(mockUrl))==json.Serialize(Parse(mockJson)),"other on");
+        mockUrl="external";Restore();Check(mockUrl=="external","external");
+        mockJson=File.ReadAllText(new Uri(normal).LocalPath);
+        bool failed=false;try{Apply(3);}catch{failed=true;}
+        Check(failed&&mockUrl=="external","disabled unknown");
+        foreach(string key in new[]{App,DefaultApp}){
+            Target(key);
+            foreach(string f in new[]{state,new Uri(normal).LocalPath,new Uri(fingers).LocalPath})File.Delete(f);
+            if(key!=DefaultApp)Directory.Delete(root);
+        }
+        Directory.Delete(Path.Combine(home,"profiles"));Directory.Delete(home);
+        Console.WriteLine("PASS");
+    }
+}

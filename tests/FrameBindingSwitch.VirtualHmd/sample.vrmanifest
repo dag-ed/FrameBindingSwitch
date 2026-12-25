@@ -1,0 +1,1 @@
+{"applications":[{"app_key":"local.frameswitch.sample","launch_type":"binary","binary_path_windows":"Sample.exe","action_manifest_path":"sample.json","is_dashboard_overlay":true,"strings":{"en_us":{"name":"FrameBindingSwitch skeleton sample"}}}]}

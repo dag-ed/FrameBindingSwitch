@@ -1,0 +1,27 @@
+{
+  "app_key": "local.frameswitch",
+  "controller_type": "frame_controller",
+  "name": "FrameBindingSwitch - View + Menu",
+  "description": "Hold View and Menu together to select the next profile.",
+  "bindings": {
+    "/actions/main": {
+      "sources": [
+        {"path":"/user/hand/left/input/view", "mode":"button", "inputs":{}},
+        {"path":"/user/hand/right/input/menu", "mode":"button", "inputs":{}}
+      ],
+      "chords": [
+        {
+          "inputs": [
+            ["/user/hand/left/input/view", "click"],
+            ["/user/hand/right/input/menu", "click"]
+          ],
+          "output": "/actions/main/in/toggle"
+        }
+      ],
+      "haptics": [
+        {"path":"/user/hand/left/output/haptic", "output":"/actions/main/out/feedback"},
+        {"path":"/user/hand/right/output/haptic", "output":"/actions/main/out/feedback"}
+      ]
+    }
+  }
+}
