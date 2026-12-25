@@ -15,6 +15,15 @@ try {
         'FrameBindingSwitch.exe' = 'src/FrameBindingSwitch/bin/x64/Release/FrameBindingSwitch.exe'
         'licenses/OpenVR-LICENSE.txt' = 'tests/FrameBindingSwitch.VirtualHmd/OpenVR-LICENSE.txt'
     }
+    $info = (Get-Item -LiteralPath $sources['FrameBindingSwitch.exe']).VersionInfo
+    $version = $info.ProductVersion
+    if ($version -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' -or $info.FileVersion -ne "$version.0") {
+        throw "Invalid product or file version: $version / $($info.FileVersion)"
+    }
+    if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne "v$version") {
+        throw "Tag $env:GITHUB_REF_NAME does not match v$version"
+    }
+    Write-Host "Packaging FrameBindingSwitch v$version"
     foreach ($name in $files) {
         if (!$sources.ContainsKey($name)) { $sources[$name] = $name }
         if (!(Test-Path -LiteralPath $sources[$name] -PathType Leaf)) { throw "Missing file: $name" }

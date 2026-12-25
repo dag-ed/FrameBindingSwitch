@@ -43,6 +43,12 @@ Tests use private members of partial classes. All three projects share product s
 - Run the virtual HMD executable only in the [isolated environment](testing/RESULTS.md) with the test vrserver PID and `chord` or `desktop`. The [regression report](testing/Regression.md) records historical results.
 - Verify perceived haptic strength, in-game behavior and control conflicts on physical hardware.
 
+## Versioning
+
+Use [Semantic Versioning](https://semver.org/) starting at 0.1.0. During initial development, increment the patch for compatible fixes and the minor for new features or breaking changes. Document any migration for saved profiles, binding IDs or launch commands. Reserve 1.0.0 for a stable compatibility contract.
+
+Update `Core` in [AssemblyInfo.cs](../../src/FrameBindingSwitch/AssemblyInfo.cs). The EXE product version is `X.Y.Z` and Windows file and assembly versions are `X.Y.Z.0`. Tag releases as `vX.Y.Z`. Packaging checks the tag against the EXE. Keep the Actions ZIP name stable and name release downloads `FrameBindingSwitch-vX.Y.Z-win-x64.zip`.
+
 ## GitHub Actions
 
 [Windows build](../../.github/workflows/build.yml) runs manually or on pushes of tags beginning with `v`. Successful ZIP artifacts are retained for 14 days. Publishing releases and changing visibility are manual steps.

@@ -11,6 +11,7 @@
   </PropertyGroup>
   <Import Project="FrameBindingSwitch.projitems" />
   <ItemGroup>
+    <Compile Include="AssemblyInfo.cs" />
     <None Include="Assets\FrameBindingSwitch.ico" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

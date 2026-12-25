@@ -45,6 +45,12 @@ Visual Studio では [FrameBindingSwitch.sln](../FrameBindingSwitch.sln) を開�
 - 仮想 HMD 用の EXE は通常環境で起動しないでください。[準備メモ](testing/RESULTS.md) の隔離環境で vrserver の PID と `chord` または `desktop` を指定します。[過去の回帰テスト](testing/Regression.md) は実施当時の結果です。
 - 実際の振動の強さ、ゲーム内の反映、操作の干渉は実機で確認します。
 
+## バージョン管理
+
+[セマンティックバージョニング](https://semver.org/lang/ja/) を採用し、0.1.0 から開始します。0.x では互換性を保つ修正はパッチ、機能追加や破壊的変更はマイナーを上げます。保存済みプロファイル、バインド ID、起動コマンドに移行が必要な場合は手順を明記します。互換性を保証する範囲が固まった時点で 1.0.0 とします。
+
+[AssemblyInfo.cs](../src/FrameBindingSwitch/AssemblyInfo.cs) の `Core` を更新します。EXE の製品バージョンは `X.Y.Z`、Windows ファイルとアセンブリのバージョンは `X.Y.Z.0` です。タグは `vX.Y.Z` とし、パッケージ作成時に EXE と照合します。Actions の ZIP 名は固定し、リリース配布時は `FrameBindingSwitch-vX.Y.Z-win-x64.zip` とします。
+
 ## GitHub Actions
 
 [Windows build](../.github/workflows/build.yml) は手動または `v` で始まるタグの push で実行します。成功した ZIP は Artifacts に14日間保存します。リリース作成と公開範囲の変更は自動化していません。
