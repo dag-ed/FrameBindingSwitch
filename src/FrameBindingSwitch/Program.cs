@@ -12,6 +12,7 @@ partial class FrameBindingSwitch : Window, IDisposable {
     [DllImport("kernel32.dll")]static extern IntPtr GetConsoleWindow();
     [STAThread] static int Main(string[] args){
         string arg=args.Length==0?"":args[0];
+        if(arg=="--install-startup"||arg=="--remove-startup")return SetupRegistration(arg=="--remove-startup");
         bool gui=arg==""||arg=="--auto"||arg=="--preview";
         if(!gui){
             if(!AttachConsole(uint.MaxValue)&&GetConsoleWindow()==IntPtr.Zero)AllocConsole();

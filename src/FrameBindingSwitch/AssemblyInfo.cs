@@ -6,5 +6,5 @@
 
 internal static class AppVersion
 {
-    internal const string Core = "0.2.0";
+    internal const string Core = "0.3.0";
 }

@@ -55,6 +55,12 @@ Visual Studio では [FrameBindingSwitch.sln](../FrameBindingSwitch.sln) を開�
 
 [AssemblyInfo.cs](../src/FrameBindingSwitch/AssemblyInfo.cs) の `Core` を更新します。EXE の製品バージョンは `X.Y.Z`、Windows ファイルとアセンブリのバージョンは `X.Y.Z.0` です。タグは `vX.Y.Z` とし、パッケージ作成時に EXE と照合します。Actions の ZIP 名は固定し、リリース配布時は `FrameBindingSwitch-vX.Y.Z-win-x64.zip` とします。
 
+## 配布物の作成
+
+初回は `.\scripts\get-inno.ps1` で指定バージョンの [Inno Setup](https://jrsoftware.org/inno-setup/downloads) をビルド専用フォルダーに取得し、SHA-256 を検証します。既存の ISCC.exe は `-Compiler` で指定できます。`.\package.ps1` はポータブル ZIP と、検証済み ZIP の内容を使った `dist/FrameBindingSwitch-Setup-win-x64.exe` を作成します。`-PortableOnly` なら Inno Setup なしでオフラインで ZIP のみ作成できます。
+
+セットアップは現在のユーザー向けです。任意の自動起動登録では SteamVR 停止中に appconfig.json の manifest_paths と対象の vrappconfig の autolaunch を更新します。置き換えたファイルには .FrameBindingSwitch.bak のバックアップが残ります。アプリ内の設定変更は OpenVR を使います。インストーラー試験は GitHub ホストの初期状態の Windows で模擬 SteamVR 設定を使用します。
+
 ## GitHub Actions
 
-[Windows build](../.github/workflows/build.yml) は手動または `v` で始まるタグの push で実行します。成功した ZIP は Artifacts に14日間保存します。リリース作成と公開範囲の変更は自動化していません。
+[Windows build](../.github/workflows/build.yml) は手動または `v` で始まるタグの push で実行します。成功した ZIP と Setup EXE は Artifacts に14日間保存します。リリース作成と公開範囲の変更は自動化していません。

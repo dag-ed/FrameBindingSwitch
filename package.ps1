@@ -1,4 +1,5 @@
 ﻿# Build and test before packaging. Include only the listed runtime files.
+param([switch]$PortableOnly, [string]$Compiler = "$PSScriptRoot\.build-check\tools\inno-6.7.4\ISCC.exe")
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
@@ -73,4 +74,12 @@ try {
     }
     Move-Item -LiteralPath $temp -Destination $target -Force
     Get-FileHash -LiteralPath $target -Algorithm SHA256
+    if (!$PortableOnly) {
+        if (!(Test-Path -LiteralPath $Compiler)) { throw 'Run .\scripts\get-inno.ps1 first or specify -Compiler or -PortableOnly.' }
+        $output = Join-Path $dir.FullName 'FrameBindingSwitch-Setup-win-x64.exe'
+        & $Compiler /Qp "/DAppVersion=$version" "/DPayload=$check" "/O$($dir.FullName)" .\installer\FrameBindingSwitch.iss
+        if ($LASTEXITCODE) { throw "Installer compilation failed: $LASTEXITCODE" }
+        if ((Get-Item -LiteralPath $output).VersionInfo.FileVersion.Trim() -ne "$version.0") { throw 'Wrong installer version' }
+        Get-FileHash -LiteralPath $output -Algorithm SHA256
+    }
 } finally { Pop-Location }

@@ -53,6 +53,12 @@ Use [Semantic Versioning](https://semver.org/) starting at 0.1.0. During initial
 
 Update `Core` in [AssemblyInfo.cs](../../src/FrameBindingSwitch/AssemblyInfo.cs). The EXE product version is `X.Y.Z` and Windows file and assembly versions are `X.Y.Z.0`. Tag releases as `vX.Y.Z`. Packaging checks the tag against the EXE. Keep the Actions ZIP name stable and name release downloads `FrameBindingSwitch-vX.Y.Z-win-x64.zip`.
 
+## Packaging
+
+Run `.\scripts\get-inno.ps1` once to download the pinned [Inno Setup](https://jrsoftware.org/inno-setup/downloads) compiler into the ignored build directory and verify its SHA-256. Alternatively pass `-Compiler` with the path to ISCC.exe. Run `.\package.ps1` to build the portable ZIP and `dist/FrameBindingSwitch-Setup-win-x64.exe` from the verified ZIP contents. Use `-PortableOnly` for an offline ZIP build without Inno Setup.
+
+Setup uses the current user's account. Its optional registration step runs with SteamVR stopped and updates manifest_paths in appconfig.json and autolaunch in the app's vrappconfig. Replaced files have a .FrameBindingSwitch.bak backup. Interactive settings use OpenVR. The installer test requires a clean GitHub-hosted Windows runner and synthetic SteamVR settings.
+
 ## GitHub Actions
 
-[Windows build](../../.github/workflows/build.yml) runs manually or on pushes of tags beginning with `v`. Successful ZIP artifacts are retained for 14 days. Publishing releases and changing visibility are manual steps.
+[Windows build](../../.github/workflows/build.yml) runs manually or on pushes of tags beginning with `v`. Successful ZIP and Setup EXE artifacts are retained for 14 days. Publishing releases and changing visibility are manual steps.

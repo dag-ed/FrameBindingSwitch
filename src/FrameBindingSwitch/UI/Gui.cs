@@ -137,6 +137,8 @@ partial class FrameBindingSwitch {
         changingStartup=true;startup.IsEnabled=false;
         try{
             bool wanted=!input.AutoLaunch(null);
+            if(wanted&&SteamInput.StartupPathWarning&&!test)
+                MessageBox.Show(this,T("StartupPath"),Title,MessageBoxButton.OK,MessageBoxImage.Warning);
             input.AutoLaunch(wanted);
             // Manifest registration can reload the old value after SetApplicationAutoLaunch.
             for(int i=0;i<4;i++){

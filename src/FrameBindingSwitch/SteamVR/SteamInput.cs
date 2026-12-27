@@ -16,14 +16,19 @@ sealed class SteamInput : IDisposable {
     delegate int Add(byte[] path,byte temporary);
     delegate byte Flag(byte[] key);
     static string ManifestFile {get{return Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"SteamInput","frameswitch.vrmanifest");}}
+    public static bool StartupPathWarning {
+        get{return Array.Exists(ManifestFile.ToCharArray(),c=>c<33||c>126);}
+    }
     public void Startup(string mode){
         int error;
         VR_InitInternal(out error,4);
         Verify(error,"VR_Init");started=true;
         var apps=Table("IVRApplications_008");
         var key=Str(Key);
-        if(mode=="--enable-startup")
+        if(mode=="--enable-startup"){
+            if(StartupPathWarning)Console.WriteLine(FrameBindingSwitch.T("StartupPath"));
             Verify(Fn<Add>(apps,0)(Str(ManifestFile),0),"AddApplicationManifest");
+        }
         bool installed=Fn<Flag>(apps,2)(key)!=0;
         if(mode!="--startup-status"){
             Verify(Fn<Add>(apps,17)(key,(byte)(mode=="--enable-startup"?1:0)),"SetApplicationAutoLaunch");

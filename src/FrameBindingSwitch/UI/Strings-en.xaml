@@ -161,4 +161,5 @@
     <sys:String x:Key="StartupStatus" xml:space="preserve">FrameBindingSwitch registered={0} autostart={1}</sys:String>
     <sys:String x:Key="HapticFailed" xml:space="preserve">Haptic output unavailable. </sys:String>
     <sys:String x:Key="OpenVRError" xml:space="preserve"> OpenVR error </sys:String>
+    <sys:String x:Key="StartupPath">SteamVR may fail to launch this copy because its path contains spaces or non-ASCII characters. Check the tray after restarting SteamVR. If it fails, use the installer or move the folder to a simple path and run enable-startup.cmd.</sys:String>
 </ResourceDictionary>

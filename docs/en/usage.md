@@ -2,9 +2,24 @@
 
 [日本語](../usage.md) · [Home](../../README.md) · [Troubleshooting](troubleshooting.md)
 
+## Install, update or remove (v0.3.0 and later)
+
+**Installer (recommended)**
+
+1. Run SteamVR once to create its configuration, then exit it. Close any running copy with **Restore and exit**.
+2. Run the Setup EXE. It installs for the current user under `%LOCALAPPDATA%\Programs\FrameBindingSwitch` and adds a Start menu shortcut.
+3. Select the optional SteamVR startup task to register this copy and replace an existing registration for the same app. Leave it unchecked to keep the current setting. After starting SteamVR, check the system tray. If needed, open the Start menu shortcut and enable **Settings → Start with SteamVR**.
+4. To update, run the new installer after closing both apps. To uninstall, exit both and remove FrameBindingSwitch under **Windows Settings → Apps → Installed apps**. Setup removes its own registration and leaves personal profiles and settings intact.
+
+**Portable ZIP**
+
+Extract the entire ZIP to a stable folder. Keep `SteamInput` next to `FrameBindingSwitch.exe`. For the best chance of automatic startup, use a short path without spaces or non-ASCII characters. With SteamVR running, run `enable-startup.cmd` from that folder after moving it. To remove it, disable startup in Settings, restore and exit, then delete the extracted files.
+
+Both editions share settings and the same SteamVR app key. Use only one at a time. Before returning to portable, uninstall the installed copy and register the portable one. Moving to Setup does not delete the old portable folder.
+
 ## Upgrading from FrameSwitch
 
-Choose **Restore and exit** in the old version. Extract the new build into the same folder and run `FrameBindingSwitch.exe`. Update desktop shortcuts to point to the new EXE. The SteamVR key `local.frameswitch`, manifest name `frameswitch.vrmanifest` and settings folder remain unchanged to preserve bindings and preferences. If you move the folder, run `enable-startup.cmd` while SteamVR is running.
+Choose **元に戻して終了** (Restore and exit) in the old version. Extract the new build into the same folder and run `FrameBindingSwitch.exe`. Update desktop shortcuts to point to the new EXE. The SteamVR key `local.frameswitch`, manifest name `frameswitch.vrmanifest` and settings folder remain unchanged to preserve bindings and preferences. If you move the folder, run `enable-startup.cmd` while SteamVR is running.
 
 ## Display language (v0.2.0)
 

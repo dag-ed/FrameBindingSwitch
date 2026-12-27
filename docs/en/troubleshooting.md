@@ -2,6 +2,10 @@
 
 [日本語](../troubleshooting.md) · [Home](../../README.md) · [User guide and settings files](usage.md)
 
+## SteamVR startup fails
+
+Check the tray first. Startup hides the main window. If the installer could not register, start SteamVR and run `enable-startup.cmd` in the installed folder. A stale path or a path containing spaces or non-ASCII characters may prevent launch. Look for `local.frameswitch` and `LaunchFailed` in Steam's `logs/vrserver.txt`. Close SteamVR before retrying setup or removal. If registration cannot be removed, cancel removal and retry after exiting SteamVR.
+
 ## Restore the original binding
 
 1. Check the target on Home and select **Restore original binding**. By default the app also restores the binding when SteamVR signals shutdown.

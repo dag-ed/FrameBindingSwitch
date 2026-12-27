@@ -148,7 +148,44 @@ partial class FrameBindingSwitch {
             thread.CurrentUICulture=saved;UseLanguage("auto");Target(DefaultApp);
         }
     }
+    static void RegistrationTest(){
+        string dir=Path.Combine(Path.GetTempPath(),"FrameInstall-"+Guid.NewGuid().ToString("N"));
+        string manifest=Path.Combine(dir,"new","frameswitch.vrmanifest");
+        string previous=Path.Combine(dir,"旧 版","frameswitch.vrmanifest");
+        string other=Path.Combine(dir,"other.vrmanifest");
+        string config=Path.Combine(dir,"appconfig.json");
+        string flag=Path.Combine(dir,"vrappconfig","local.frameswitch.vrappconfig");
+        Func<bool> idle=()=>false;
+        foreach(string file in new[]{manifest,previous})
+            Save(file,json.Serialize(new {applications=new[]{new {app_key="local.frameswitch"}}}));
+        string initial=json.Serialize(new {manifest_paths=new[]{other,previous},extra=42});
+        Save(config,initial);
+        Save(flag,json.Serialize(new {autolaunch=false,last_launch_time="123"}));
+        RegisterOffline(dir,manifest,true,idle);
+        Check(File.ReadAllText(config)==initial,"uninstall must not unregister portable");
+        bool refused=false;
+        try{RegisterOffline(dir,manifest,false,()=>true);}catch(InvalidOperationException){refused=true;}
+        Check(refused&&File.ReadAllText(config)==initial,"running SteamVR");
+        RegisterOffline(dir,manifest,false,idle);
+        RegisterOffline(dir,manifest,false,idle);
+        var settings=Parse(File.ReadAllText(flag));
+        Check((bool)settings["autolaunch"]&&(string)settings["last_launch_time"]=="123","autolaunch");
+        Check(File.ReadAllText(config)==json.Serialize(new {manifest_paths=new[]{other,manifest},extra=42}),"registration migration");
+        Save(config,json.Serialize(new {manifest_paths=new[]{other,manifest,previous}}));
+        RegisterOffline(dir,manifest,true,idle);
+        Check((bool)Parse(File.ReadAllText(flag))["autolaunch"],"shared registration");
+        RegisterOffline(dir,manifest,false,idle);
+        RegisterOffline(dir,manifest,true,idle);
+        Check(!(bool)Parse(File.ReadAllText(flag))["autolaunch"],"uninstall");
+        Check(File.ReadAllText(config)==json.Serialize(new {manifest_paths=new[]{other}}),"preserve other apps");
+        Save(flag,"{broken");
+        bool rejected=false;
+        try{RegisterOffline(dir,manifest,false,idle);}catch(ArgumentException){rejected=true;}
+        Check(rejected&&!File.ReadAllText(config).Contains("frameswitch")&&File.ReadAllText(flag)=="{broken","invalid settings");
+        Directory.Delete(dir,true);
+    }
     static void Test(string path){
+        RegistrationTest();
         test=true;
         home=Path.Combine(Path.GetTempPath(),"FrameTest-"+Guid.NewGuid().ToString("N"));
         Target(DefaultApp);

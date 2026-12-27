@@ -161,4 +161,5 @@
     <sys:String x:Key="StartupStatus" xml:space="preserve">FrameBindingSwitch 登録済み={0} 自動起動={1}</sys:String>
     <sys:String x:Key="HapticFailed" xml:space="preserve">振動出力を利用できません。</sys:String>
     <sys:String x:Key="OpenVRError" xml:space="preserve"> OpenVR エラー </sys:String>
+    <sys:String x:Key="StartupPath">パスに空白や日本語などが含まれるため、SteamVR からの自動起動に失敗する可能性があります。SteamVR 再起動後に通知領域を確認してください。失敗した場合はインストーラー版を使うか、空白のない英数字のフォルダーに移動し、enable-startup.cmd を実行してください。</sys:String>
 </ResourceDictionary>

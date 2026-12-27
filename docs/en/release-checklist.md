@@ -15,3 +15,4 @@
 - [ ] On physical hardware, test first launch, View + Menu, keyboard, vibration, minimizing to tray, automatic startup and restoration on exit.
 - [ ] Test switching and restoration with settings from a previous installation.
 - [ ] Prepare the version, changes, known issues, distribution ZIP and its SHA-256 hash.
+- [ ] Verify both installer and ZIP hashes, Start menu entry, migration, settings retention, removal and real SteamVR auto-launch.
