@@ -57,6 +57,8 @@ Use [Semantic Versioning](https://semver.org/) starting at 0.1.0. During initial
 
 Update `Core` in [AssemblyInfo.cs](../../src/FrameBindingSwitch/AssemblyInfo.cs). The EXE product version is `X.Y.Z` and Windows file and assembly versions are `X.Y.Z.0`. Tag releases as `vX.Y.Z`. Packaging checks the tag against the EXE. Keep the Actions ZIP name stable and name release downloads `FrameBindingSwitch-vX.Y.Z-win-x64.zip`.
 
+For isolated Index tests, set `FBS_TEST_INDEX=1` only in the test processes before starting SteamVR and Lab. The driver reports two knuckles devices. Column 14 in each hand row means released (0), pressed (1) or touched (2). For the `chord` test select a synthetic base.json for the VRChat key with Skeleton off and Gesture Trigger Axis on both triggers in Global, Action Menu and One Hand. Supply a separate external.json. Keep the normal SteamVR settings and user bindings outside the test.
+
 ## Packaging
 
 Run `.\scripts\get-inno.ps1` once to download the pinned [Inno Setup](https://jrsoftware.org/inno-setup/downloads) compiler into the ignored build directory and verify its SHA-256. Alternatively pass `-Compiler` with the path to ISCC.exe. Run `.\package.ps1` to build the portable ZIP and `dist/FrameBindingSwitch-Setup-win-x64.exe` from the verified ZIP contents. Use `-PortableOnly` for an offline ZIP build without Inno Setup.

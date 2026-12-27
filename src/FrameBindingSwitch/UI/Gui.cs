@@ -201,7 +201,8 @@ partial class FrameBindingSwitch {
         Lock(true);
         if(key!=0)status.Text=T("Switching");
         try{
-            bool changed=await Task.Run(()=>Apply(key));
+            bool indexGestures=prefs.IndexGestures;
+            bool changed=await Task.Run(()=>Apply(key,indexGestures));
             Render();
             if(changed)input.Feedback(mode);
         }catch(Exception e){

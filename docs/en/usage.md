@@ -55,7 +55,9 @@ Available on Steam Frame and Valve Index (experimental). Other controllers start
 1. **Gestures** disables Skeleton output on both hands.
 2. **Finger tracking** enables Skeleton output on both hands.
 
-Enable **Controls → Avatars Use Finger Tracking** in VRChat. Both presets copy the binding selected when you start switching. They preserve all other settings, including unassigned Grip Touch, buttons and Disable Gesture Tracked. Avatar Tracking Control can also affect finger movement.
+Enable **Controls → Avatars Use Finger Tracking** in VRChat. Both presets copy the binding selected when you start switching. By default they preserve all other settings, including unassigned Grip Touch, buttons and Disable Gesture Tracked. Avatar Tracking Control can also affect finger movement.
+
+On Valve Index, enable **Input settings → VRChat · Valve Index → Add missing index finger gestures** if needed (off by default). The next switch to Gestures adds Trigger Touch → Gesture Activator (Index Finger) per hand in Global, Action Menu and One Hand where the trigger already drives Gesture Trigger Axis. If Gestures is active, switch away and back. Existing touch and index finger assignments, Grip Touch, the tracking copy and the original file remain unchanged.
 
 ## Editing profiles
 
@@ -70,7 +72,7 @@ Existing bindings are referenced by file or URL and applied as supplied. Use dis
 
 ## Controller and keyboard
 
-Press **left View + right Menu** on Steam Frame or **left B + right B** on Valve Index in either order. For other devices use keyboard shortcuts or assign buttons and haptics in SteamVR. The profile advances once when both buttons are down. Holding them does not repeat. Controller shortcuts for profiles 1 and 2 start unassigned.
+Press **left View + right Menu** on Steam Frame or **both trackpads** on Valve Index in either order. Touch alone does not count. For other devices use keyboard shortcuts or assign buttons and haptics in SteamVR. The profile advances once when both buttons are down. Holding them does not repeat. Controller shortcuts for profiles 1 and 2 start unassigned.
 
 Both controllers pulse briefly on success. One pulse indicates profile 1, two indicate profile 2 and three indicate any later profile. One long pulse indicates failure. Refreshing or reselecting the same binding produces no feedback. In custom bindings, assign **Profile feedback** to both haptic outputs.
 

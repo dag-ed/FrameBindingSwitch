@@ -2,6 +2,8 @@
   "action_sets":[{"name":"/actions/main","usage":"single"}],
   "actions":[
     {"name":"/actions/main/in/toggle","type":"boolean","requirement":"optional"},
+    {"name":"/actions/main/in/pad_left","type":"boolean","requirement":"optional"},
+    {"name":"/actions/main/in/pad_right","type":"boolean","requirement":"optional"},
     {"name":"/actions/main/in/normal","type":"boolean","requirement":"optional"},
     {"name":"/actions/main/out/feedback","type":"vibration","requirement":"optional"},
     {"name":"/actions/main/in/fingers","type":"boolean","requirement":"optional"}
@@ -11,7 +13,7 @@
     {"controller_type":"knuckles","binding_url":"index.json"}
   ],
   "localization":[
-    {"language_tag":"ja_JP","/actions/main/out/feedback":"切り替え結果の振動","/actions/main":"FrameBindingSwitch","/actions/main/in/toggle":"次のプロファイル","/actions/main/in/normal":"プロファイル 1","/actions/main/in/fingers":"プロファイル 2"},
-    {"language_tag":"en_US","/actions/main/out/feedback":"Profile feedback","/actions/main":"FrameBindingSwitch","/actions/main/in/toggle":"Next Profile","/actions/main/in/normal":"Profile 1","/actions/main/in/fingers":"Profile 2"}
+    {"language_tag":"ja_JP","/actions/main/in/pad_left":"同時押し（左）","/actions/main/in/pad_right":"同時押し（右）","/actions/main/out/feedback":"切り替え結果の振動","/actions/main":"FrameBindingSwitch","/actions/main/in/toggle":"次のプロファイル","/actions/main/in/normal":"プロファイル 1","/actions/main/in/fingers":"プロファイル 2"},
+    {"language_tag":"en_US","/actions/main/in/pad_left":"Chord (left)","/actions/main/in/pad_right":"Chord (right)","/actions/main/out/feedback":"Profile feedback","/actions/main":"FrameBindingSwitch","/actions/main/in/toggle":"Next Profile","/actions/main/in/normal":"Profile 1","/actions/main/in/fingers":"Profile 2"}
   ]
 }

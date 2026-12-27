@@ -32,8 +32,10 @@
     <sys:String x:Key="TargetFallback" xml:space="preserve">対象設定を読み込めないため VRChat を使用します。&#10;</sys:String>
     <sys:String x:Key="DeviceUnavailable">{0} のバインドが見つかりません。機種を確認し、SteamVR でバインドを選択してください。</sys:String>
     <sys:String x:Key="InvalidDevice">SteamVR の有効なコントローラー種別を入力してください。</sys:String>
-    <sys:String x:Key="LeftB">左 B</sys:String>
-    <sys:String x:Key="RightB">右 B</sys:String>
+    <sys:String x:Key="LeftPad">左パッド</sys:String>
+    <sys:String x:Key="RightPad">右パッド</sys:String>
+    <sys:String x:Key="IndexGestures">人差し指のジェスチャー入力を補完</sys:String>
+    <sys:String x:Key="IndexHint">次に通常ジェスチャーへ切り替えるとき、未設定のトリガータッチに人差し指の入力を割り当てます。</sys:String>
     <sys:String x:Key="Assign">SteamVR で割り当て</sys:String>
     <sys:String x:Key="Detected">接続中</sys:String>
     <sys:String x:Key="TypeId">SteamVR コントローラー種別（controller_type）</sys:String>

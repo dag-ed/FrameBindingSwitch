@@ -25,6 +25,8 @@ partial class FrameBindingSwitch {
                 for(int i=skip;i<events.Length;i++){
                     var fields=events[i].Split(' ');
                     if(fields[1]!=side)continue;
+                    // SteamVR emits its own 20 Hz press/release clicks on Index pads.
+                    if(Device==Index&&fields[2]=="0.000"&&fields[3]=="20.0")continue;
                     long tick=long.Parse(fields[0]);
                     Check(fields[2]==duration && (found==0||tick-last>=80),"pulse "+events[i]);
                     last=tick;found++;
@@ -37,6 +39,16 @@ partial class FrameBindingSwitch {
             Check(f.input.Mask==1&&mode==0,"initial mask="+f.input.Mask+" mode="+mode);
             string log=path+".haptics";
             int skip=File.Exists(log)?File.ReadAllLines(log).Length:0;
+            if(Device==Index){
+                var touched=(string[])lines.Clone();
+                for(int i=0;i<2;i++)touched[i]+=" 2";
+                File.WriteAllLines(path,touched);await Task.Delay(500);
+                await Hold(path,lines,0,400);await Pump(f);
+                Check(mode==0,"touch only");Pulses(log,ref skip,0,"");
+                Console.WriteLine("touch only PASS");
+                Check(!f.prefs.IndexGestures,"default option");
+                f.prefs.IndexGestures=true;
+            }
             foreach(int side in new[]{1,2}){
                 await Hold(path,lines,side,300);await Hold(path,lines,0,300);
             }
@@ -48,6 +60,12 @@ partial class FrameBindingSwitch {
                 await Hold(path,lines,3,side==1?1200:300);
                 await Hold(path,lines,0,600);await Pump(f);
                 Check(mode==want&&Same(Current(),want==1?fingers:normal),"chord "+side+" "+f.info.Text);
+                if(Device==Index){
+                    string data=File.ReadAllText(new Uri(Current()).LocalPath);
+                    int count=data.Split(new[]{"gesture_activator_index"},StringSplitOptions.None).Length-1;
+                    Check(count==(want==0&&f.prefs.IndexGestures?6:0),"gesture count "+count);
+                    if(want==0)f.prefs.IndexGestures=false;
+                }
                 Pulses(log,ref skip,want+1,"0.055");
                 Console.WriteLine("chord first="+side+" mode="+mode+" PASS");
             }
@@ -173,7 +191,8 @@ partial class FrameBindingSwitch {
             var path=Environment.GetEnvironmentVariable("NMS_PHOTO_TEST_HANDS");
             Check(path==Path.Combine(dir,"run","hands.txt")&&Environment.GetEnvironmentVariable("VR_PATHREG_OVERRIDE")==Path.Combine(dir,"run","openvrpaths.vrpath"),"profile");
             if(args[0]!="--auto")Check(Process.GetProcessesByName("vrserver")[0].Id==int.Parse(args[0]),"session");
-            home=Path.Combine(dir,"labstate");Target(DefaultApp);
+            home=Path.Combine(dir,"labstate");
+            Target(DefaultApp,String.IsNullOrEmpty(Environment.GetEnvironmentVariable("FBS_TEST_INDEX"))?Frame:Index);
             if(args[0]=="--auto")return Lifecycle(dir,"--auto");
             if(args.Length==2&&Array.IndexOf(new[]{"interrupt","resume","stay","desktop"},args[1])>=0)return Lifecycle(dir,args[1]);
             string src=Url(Path.Combine(dir,"base.json"));

@@ -2,6 +2,12 @@
 
 [日本語](../../testing/RESULTS.md)
 
+## Valve Index (virtual controllers)
+
+In an isolated SteamVR session, touching both pads or pressing only one did not switch profiles. Left-first, right-first and simultaneous presses each switched once. Holding, success and error haptic events, a third profile and restoration on exit passed. SteamVR's own 20 Hz click events were excluded from app feedback counts.
+
+With a synthetic binding under the VRChat key, the gesture copy gained six index finger assignments with supplementation enabled. Tracking and disabled supplementation added zero. Physical feel and gesture recognition in VRChat remain unverified.
+
 ## Results
 
 VRC Quick Launcher started only profile 2 in VR in the selected local world. SteamVR logs confirmed the VRChat scene connection and Frame binding load. The regular VRChat binding was copied. FrameSwitch storage and SteamVR configuration, logs and drivers were isolated.

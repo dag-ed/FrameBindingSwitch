@@ -9,7 +9,7 @@ partial class FrameBindingSwitch {
     Button controller,manageController;
     bool detected;
     string[] Shortcuts(){
-        return Device==Frame?new[]{"View","Menu"}:Device==Index?new[]{T("LeftB"),T("RightB")}:null;
+        return Device==Frame?new[]{"View","Menu"}:Device==Index?new[]{T("LeftPad"),T("RightPad")}:null;
     }
     Button ControllerButton(){
         var b=Btn(Pair(Txt(DeviceName(Device),14,ink,true),Space(Glyph("down",16,muted),10)),ChooseController,true,T("Controller"));

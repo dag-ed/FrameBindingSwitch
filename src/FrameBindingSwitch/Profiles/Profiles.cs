@@ -113,7 +113,7 @@ partial class FrameBindingSwitch {
         if(!Same(now,url))Select(url);
         ForgetSelection();
     }
-    static bool Apply(int key){
+    static bool Apply(int key,bool indexGestures=false){
         if(key==4){Restore();Snapshot(Current());return false;}
         string now=Current();
         Snapshot(now);
@@ -126,7 +126,10 @@ partial class FrameBindingSwitch {
         string target=generated?(p.Binding==With?fingers:normal):BindingUrl(p.Binding);
         if(Same(target,now))return false;
         var cfg=CheckedBinding(generated?original:target);
-        if(generated)Inspect(cfg,p.Binding==With);
+        if(generated){
+            Inspect(cfg,p.Binding==With);
+            if(indexGestures&&p.Binding!=With&&App==DefaultApp&&Device==Index)SupplementIndex(cfg);
+        }
         Check(Same(Current(),now),T("SelectionConflict"));
         Save(state,original);
         if(generated)Save(new Uri(target).LocalPath,json.Serialize(cfg));

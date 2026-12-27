@@ -57,7 +57,9 @@ Steam Frame と Valve Index（試験対応）で利用できます。その他�
 1. **通常ジェスチャー** は両手の Skeleton 出力を無効化する。
 2. **指追従** は両手の Skeleton 出力を有効化する。
 
-VRChat では Controls の Avatars Use Finger Tracking をオンにする。どちらも切り替え開始時のバインドを複製し、Skeleton 以外の設定（Grip Touch、ボタン、Disable Gesture Tracked 等）を引き継ぐ。アバター側の Tracking Control の設定も影響する。
+VRChat では Controls の Avatars Use Finger Tracking をオンにする。どちらも切り替え開始時のバインドを複製し、初期設定では Skeleton 以外の設定（Grip Touch、ボタン、Disable Gesture Tracked 等）を引き継ぐ。アバター側の Tracking Control の設定も影響する。
+
+Valve Index で人差し指の判定が足りない場合は、**入力設定 → VRChat · Valve Index → 人差し指のジェスチャー入力を補完** をオンにします（初期はオフ）。次に通常ジェスチャーへ切り替えたとき、左右の Trigger Touch に Gesture Activator (Index Finger) を追加します。すでに通常なら、一度指追従に切り替えてから戻してください。Global、Action Menu、One Hand の各手で Gesture Trigger Axis がトリガーにある場合だけが対象です。既存のタッチや人差し指の割り当て、Grip Touch、指追従用コピー、元ファイルは変更しません。
 
 ## プロファイルの編集
 
@@ -72,7 +74,7 @@ VRChat では Controls の Avatars Use Finger Tracking をオンにする。ど�
 
 ## コントローラーとキーボード
 
-Steam Frame の初期設定は **左 View ＋ 右 Menu の同時押し**。Valve Index は **左 B ＋ 右 B**。他機種はキーボードで操作するか、SteamVR でボタンと左右の振動を割り当てます。初期の同時押しは順序が自由で、両方が押された時点で次のプロファイルへ1回進む。押し続けても連続で切り替わらない。1番・2番の直接選択は初期状態では未割り当て。
+Steam Frame の初期設定は **左 View ＋ 右 Menu の同時押し**。Valve Index は **左右のトラックパッドを同時に押し込む**。触れるだけでは切り替わりません。他機種はキーボードで操作するか、SteamVR でボタンと左右の振動を割り当てます。初期の同時押しは順序が自由で、両方が押された時点で次のプロファイルへ1回進む。押し続けても連続で切り替わらない。1番・2番の直接選択は初期状態では未割り当て。
 
 切り替えに成功すると左右のコントローラーが短く振動する。1番は1回、2番は2回、3番以降は3回。失敗時は長く1回。更新や同じバインドの再選択では振動しない。カスタムバインドを使い続ける場合は左右の振動出力に「切り替え結果の振動」を割り当てる。
 

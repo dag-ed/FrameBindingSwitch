@@ -59,6 +59,8 @@ Visual Studio では [FrameBindingSwitch.sln](../FrameBindingSwitch.sln) を開�
 
 [AssemblyInfo.cs](../src/FrameBindingSwitch/AssemblyInfo.cs) の `Core` を更新します。EXE の製品バージョンは `X.Y.Z`、Windows ファイルとアセンブリのバージョンは `X.Y.Z.0` です。タグは `vX.Y.Z` とし、パッケージ作成時に EXE と照合します。Actions の ZIP 名は固定し、リリース配布時は `FrameBindingSwitch-vX.Y.Z-win-x64.zip` とします。
 
+隔離した仮想 HMD で Index を試すには、SteamVR と Lab の起動前にテスト用プロセスだけで `FBS_TEST_INDEX=1` を設定します。ドライバーは両手を knuckles として登録し、手の入力ファイルの第14列を 0（離す）、1（押す）、2（触れる）として読みます。`chord` 試験では VRChat キーに対し、Skeleton 無効で Global、Action Menu、One Hand の左右に Gesture Trigger Axis がある合成 base.json を選択し、別の external.json を用意します。元の SteamVR 設定や実ユーザーのバインドは使用しません。
+
 ## 配布物の作成
 
 初回は `.\scripts\get-inno.ps1` で指定バージョンの [Inno Setup](https://jrsoftware.org/inno-setup/downloads) をビルド専用フォルダーに取得し、SHA-256 を検証します。既存の ISCC.exe は `-Compiler` で指定できます。`.\package.ps1` はポータブル ZIP と、検証済み ZIP の内容を使った `dist/FrameBindingSwitch-Setup-win-x64.exe` を作成します。`-PortableOnly` なら Inno Setup なしでオフラインで ZIP のみ作成できます。

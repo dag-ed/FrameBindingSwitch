@@ -33,6 +33,7 @@ partial class FrameBindingSwitch {
             mode=1;displayMode=T("Tracking");profileName="VRChat  /  Valve Index";
             ownsSelection=true;f.BuildDesktop();f.Navigate(0);f.Lock(false);
             Shot(f.shell,prefix+"index-preview.png");
+            f.Navigate(2);Shot(f.shell,prefix+"index-input-preview.png");f.Navigate(0);
             f.ChooseController();Shot(f.shell,prefix+"controller-preview.png");
             f.Close();
         }

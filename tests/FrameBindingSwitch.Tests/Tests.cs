@@ -67,6 +67,9 @@ partial class FrameBindingSwitch {
             f.SetController(Index,false);await Pump(f);
             Check(Device==Index&&mockUrl==oldUrl&&root!=oldRoot&&!automatic,"restore before changing controller");
             LoadDevice();Check(Device==Index&&!automatic&&profiles.Count==2,"pinned Index");
+            Check(!f.prefs.IndexGestures,"Index default");
+            f.prefs.IndexGestures=true;f.Store();
+            Check(ReadPreferences().IndexGestures,"Index preference");
             mockJson=frameData.Replace(Frame,Index);
             Click(f.refresh);await Pump(f);
             Click(f.Choice(0));await Pump(f);
@@ -200,7 +203,32 @@ partial class FrameBindingSwitch {
         Check(rejected&&!File.ReadAllText(config).Contains("frameswitch")&&File.ReadAllText(flag)=="{broken","invalid settings");
         Directory.Delete(dir,true);
     }
+    static void GestureTest(){
+        foreach(string set in new[]{"/actions/global","/actions/action_menu","/actions/one_hand","/actions/menu"}){
+            string axis=set+"/in/gesture_trigger_axis",activator=set+"/in/gesture_activator_index";
+            var left=new Obj{{"pull",new Obj{{"output",axis}}}};
+            var right=new Obj{{"pull",new Obj{{"output",axis}}}};
+            var sources=new List<Obj>{
+                new Obj{{"path","/user/hand/left/input/trigger"},{"mode","trigger"},{"inputs",left}},
+                new Obj{{"path","/user/hand/right/input/trigger"},{"mode","trigger"},{"inputs",right}}
+            };
+            var cfg=new Obj{{"bindings",new Obj{{set,new Obj{{"sources",sources}}}}}};
+            string before=json.Serialize(cfg);
+            SupplementIndex(cfg);
+            if(set=="/actions/menu"){Check(before==json.Serialize(cfg),"unrelated action set");continue;}
+            foreach(var map in new[]{left,right})
+                Check((string)((Obj)map["touch"])["output"]==activator,"trigger touch "+set);
+            left.Remove("touch");right.Remove("touch");
+            Check(before==json.Serialize(cfg),"only touches added");
+            sources.Add(new Obj{{"path","/user/hand/left/input/trigger"},{"inputs",new Obj{{"touch",new Obj{{"output","none"}}}}}});
+            sources.Add(new Obj{{"path","/user/hand/right/input/a"},{"inputs",new Obj{{"click",new Obj{{"output",activator}}}}}});
+            before=json.Serialize(cfg);
+            SupplementIndex(cfg);
+            Check(before==json.Serialize(cfg),"preserve user assignments");
+        }
+    }
     static void ControllerTest(){
+        GestureTest();
         Check(PairType(Index,Index)==Index&&PairType(null,Index)==null&&PairType(Frame,Index)==null,"hand detection");
         Check(!ValidDevice("../other")&&!ValidDevice("id&app_key=x"),"invalid controller");
         var actions=new Obj{{"current_binding_url",new Obj{{Frame,"frame"},{Index,"index"}}}};

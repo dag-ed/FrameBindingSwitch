@@ -11,7 +11,7 @@ using Ellipse=System.Windows.Shapes.Ellipse;
 
 partial class FrameBindingSwitch {
     public sealed class Preferences {
-        public bool Light,Minimize=true,RestoreOnExit=true,Feedback=true;
+        public bool Light,Minimize=true,RestoreOnExit=true,Feedback=true,IndexGestures;
         public string Language="auto";
         public int Power=45;
         public uint[] Modifiers={3,3,3,3};
@@ -131,8 +131,10 @@ partial class FrameBindingSwitch {
         rows.Children.Add(Cmd(T("ResetKeys"),delegate{
             var defaults=new Preferences();prefs.Modifiers=defaults.Modifiers;prefs.Codes=defaults.Codes;UpdateKeys();
         },false,"undo",mint));
+        var hint=Txt(T("IndexHint"),13,muted);hint.TextWrapping=TextWrapping.Wrap;
         AddPage(Stack(Group(T("Controller"),Item(T("DefaultNext"),Txt(Device==Frame||Device==Index?String.Join(" + ",Shortcuts()):T("Assign"),14,mint,true)),buttons,
                 Item(T("Bindings"),Cmd(T("Open"),()=>Open(Host+"/dashboard/controllerbinding.html"),true,"out"))),
+            Device==Index?Group("VRChat · Valve Index",Option(T("IndexGestures"),()=>prefs.IndexGestures,x=>prefs.IndexGestures=x),hint):null,
             Group(T("Haptics"),Option(T("Vibrate"),()=>prefs.Feedback,x=>prefs.Feedback=x),
                 Item(T("Strength"),Row(slider,Space(percent,10),pulse))),
             Group(T("Shortcuts"),rows)));

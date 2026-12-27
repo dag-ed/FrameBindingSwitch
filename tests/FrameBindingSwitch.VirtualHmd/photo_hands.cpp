@@ -1,5 +1,5 @@
 // Modified for FrameBindingSwitch from dag-ed/NMS-VRFinePhotoMode (zlib).
-// Adds Frame input components, hand skeletons and haptic event logging.
+// Adds Frame and Index input components, hand skeletons and haptic event logging.
 // See NMS-VRFinePhotoMode-LICENSE.txt and OpenVR-LICENSE.txt.
 // User-mode OpenVR input fixture for the project's isolated SteamVR registry.
 // Reads two poses and Touch button states from the private fixture directory.
@@ -118,16 +118,17 @@ public:
 class Hand final : public ITrackedDeviceServerDriver {
 public:
     bool right;
+    bool indexPads = GetEnvironmentVariableW(L"FBS_TEST_INDEX",nullptr,0)>0;
     TrackedDeviceIndex_t id = k_unTrackedDeviceIndexInvalid;
     State s{};
-    std::array<VRInputComponentHandle_t, 12> input{};
+    std::array<VRInputComponentHandle_t, 16> input{};
     explicit Hand(bool side) : right(side) { s.x = side ? 0.18 : -0.18; s.y = -0.15; s.z = -0.30; }
     EVRInitError Activate(uint32_t index) override {
         id = index;
         auto c = VRProperties()->TrackedDeviceToPropertyContainer(id);
         VRProperties()->SetStringProperty(c, Prop_ModelNumber_String, right?"Frame Test Right":"Frame Test Left");
-        VRProperties()->SetStringProperty(c, Prop_ControllerType_String, "frame_controller");
-        VRProperties()->SetStringProperty(c, Prop_InputProfilePath_String, "{frame_controller}/input/frame_controller_profile.json");
+        VRProperties()->SetStringProperty(c, Prop_ControllerType_String, indexPads?"knuckles":"frame_controller");
+        VRProperties()->SetStringProperty(c, Prop_InputProfilePath_String, indexPads?"{indexcontroller}/input/index_controller_profile.json":"{frame_controller}/input/frame_controller_profile.json");
         VRProperties()->SetStringProperty(c, Prop_RenderModelName_String, right ? "oculus_quest2_controller_right" : "oculus_quest2_controller_left");
         VRProperties()->SetInt32Property(c, Prop_ControllerRoleHint_Int32, right ? TrackedControllerRole_RightHand : TrackedControllerRole_LeftHand);
         VRProperties()->SetInt32Property(c, Prop_ControllerHandSelectionPriority_Int32, 10);
@@ -141,7 +142,13 @@ public:
             VRDriverInput()->CreateBooleanComponent(c, buttons[i], &input[i+4]);
         VRDriverInput()->CreateSkeletonComponent(c,right?"/input/skeleton/right":"/input/skeleton/left",right?"/skeleton/hand/right":"/skeleton/hand/left","/pose/raw",VRSkeletalTracking_Partial,nullptr,0,&input[9]);
         VRDriverInput()->CreateBooleanComponent(c,"/input/system/click",&input[10]);
-        VRDriverInput()->CreateBooleanComponent(c,right?"/input/menu/click":"/input/view/click",&input[11]);
+        if(indexPads){
+            VRDriverInput()->CreateScalarComponent(c,"/input/trackpad/force",&input[11],VRScalarType_Absolute,VRScalarUnits_NormalizedOneSided);
+            VRDriverInput()->CreateBooleanComponent(c,"/input/trackpad/touch",&input[12]);
+            VRDriverInput()->CreateScalarComponent(c,"/input/trackpad/x",&input[13],VRScalarType_Absolute,VRScalarUnits_NormalizedTwoSided);
+            VRDriverInput()->CreateScalarComponent(c,"/input/trackpad/y",&input[14],VRScalarType_Absolute,VRScalarUnits_NormalizedTwoSided);
+            VRDriverInput()->CreateBooleanComponent(c,"/input/trigger/touch",&input[15]);
+        }else VRDriverInput()->CreateBooleanComponent(c,right?"/input/menu/click":"/input/view/click",&input[11]);
         VRDriverInput()->CreateHapticComponent(c, "/output/haptic", &input[7]);
         VRDriverInput()->CreateBooleanComponent(c, "/input/thumbstick/touch", &input[8]);
         return VRInitError_None;
@@ -153,7 +160,11 @@ public:
     DriverPose_t GetPose() override { return pose_from(s); }
     void update() {
         if (id == k_unTrackedDeviceIndexInvalid) return;
-        VRDriverInput()->UpdateBooleanComponent(input[11],s.chord!=0,0);
+        if(indexPads){
+            VRDriverInput()->UpdateBooleanComponent(input[12],s.chord!=0,0);
+            VRDriverInput()->UpdateScalarComponent(input[11],s.chord==1?1.f:0.f,0);
+            VRDriverInput()->UpdateBooleanComponent(input[15],s.trigger>0,0);
+        }else VRDriverInput()->UpdateBooleanComponent(input[11],s.chord!=0,0);
         VRDriverInput()->UpdateBooleanComponent(input[10],s.joy_y>0.8f,0);
         auto p = GetPose();
         // Negative grip is reserved for the isolated disconnect test.

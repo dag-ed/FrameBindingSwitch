@@ -32,8 +32,10 @@
     <sys:String x:Key="TargetFallback" xml:space="preserve">Cannot load the target app. Using VRChat.&#10;</sys:String>
     <sys:String x:Key="DeviceUnavailable">No binding found for {0}. Check the controller type and select a binding in SteamVR.</sys:String>
     <sys:String x:Key="InvalidDevice">Enter a valid SteamVR controller type.</sys:String>
-    <sys:String x:Key="LeftB">Left B</sys:String>
-    <sys:String x:Key="RightB">Right B</sys:String>
+    <sys:String x:Key="LeftPad">Left pad</sys:String>
+    <sys:String x:Key="RightPad">Right pad</sys:String>
+    <sys:String x:Key="IndexGestures">Add missing index finger gestures</sys:String>
+    <sys:String x:Key="IndexHint">The next time you switch to standard gestures, unused trigger touch inputs will activate the index finger gesture.</sys:String>
     <sys:String x:Key="Assign">Assign in SteamVR</sys:String>
     <sys:String x:Key="Detected">Connected</sys:String>
     <sys:String x:Key="TypeId">SteamVR controller type (controller_type)</sys:String>

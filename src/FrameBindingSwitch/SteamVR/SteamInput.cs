@@ -86,9 +86,9 @@ sealed class SteamInput : IDisposable {
         return ptr;
     }
     readonly Timer timer=new Timer{Interval=15};
-    readonly ulong[] handles=new ulong[3];
-    readonly string[] names={"toggle","normal","fingers"};
-    readonly bool[] down=new bool[3];
+    static readonly string[] names={"toggle","normal","fingers","pad_left","pad_right"};
+    readonly ulong[] handles=new ulong[names.Length];
+    readonly bool[] down=new bool[names.Length];
     Update update;
     Digital read;
     Active set;
@@ -105,14 +105,24 @@ sealed class SteamInput : IDisposable {
         }
         Verify(update(ref set,32,1),"UpdateActionState");
         int mask=0, key=0;
-        for(int i=0;i<3;i++){
+        bool held=down[3]&&down[4],padEdge=false;
+        for(int i=0;i<handles.Length;i++){
+            if(handles[i]==0)continue;
             Data data;
             Verify(read(handles[i],out data,24,0),"GetDigitalActionData");
             if(data.active!=0)mask|=1<<i;
             bool pressed=data.active!=0&&data.state!=0;
-            if(pressed&&!down[i]&&data.changed!=0)key=i+1;
+            if(pressed&&!down[i]&&data.changed!=0){
+                if(i<3)key=i+1;
+                else padEdge=true;
+            }
             down[i]=pressed;
         }
+        // Index uses force-derived clicks, which SteamVR does not expose as raw chord buttons.
+        const int padMask=(1<<3)|(1<<4);
+        if((mask&padMask)==padMask)mask|=1;
+        mask&=~padMask;
+        if(key==0&&!held&&padEdge&&down[3]&&down[4])key=1;
         if(mask!=lastMask){
             Console.WriteLine(FrameBindingSwitch.T("InputMask"),(mask&1)!=0,(mask&2)!=0,(mask&4)!=0);
             lastMask=mask;
@@ -176,8 +186,12 @@ sealed class SteamInput : IDisposable {
         var input=Table("IVRInput_010");
         Verify(Fn<Manifest>(input,0)(Str(path)),"SetActionManifestPath");
         Verify(Fn<Lookup>(input,1)(Str("/actions/main"),out set.set),"GetActionSetHandle");
-        for(int i=0;i<3;i++)
-            Verify(Fn<Lookup>(input,2)(Str("/actions/main/in/"+names[i]),out handles[i]),names[i]);
+        Array.Clear(down,0,down.Length);
+        for(int i=0;i<handles.Length;i++){
+            int result=Fn<Lookup>(input,2)(Str("/actions/main/in/"+names[i]),out handles[i]);
+            if(i<3)Verify(result,names[i]);
+            else if(result!=0)handles[i]=0;
+        }
         // IVRInput_010 slot 21. Keep input usable with an older manifest.
         feedback=0;
         vibrate=Fn<Lookup>(input,2)(Str("/actions/main/out/feedback"),out feedback)==0?Fn<Vibrate>(input,21):null;
