@@ -43,9 +43,9 @@ partial class FrameBindingSwitch {
             urls.Add(p.Binding);
         }
     }
-    static List<Profile> LoadProfiles(string folder,string key){
+    static List<Profile> LoadProfiles(string folder,string key,string device){
         string file=Path.Combine(folder,"profiles.json");
-        if(!File.Exists(file))return key==DefaultApp||File.Exists(Path.Combine(folder,"original.txt"))?Presets():new List<Profile>();
+        if(!File.Exists(file))return (key==DefaultApp&&(device==Frame||device==Index))||File.Exists(Path.Combine(folder,"original.txt"))?Presets():new List<Profile>();
         try{
             var list=json.Deserialize<List<Profile>>(File.ReadAllText(file));
             ValidateList(list);return list;

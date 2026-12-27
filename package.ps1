@@ -8,8 +8,9 @@ try {
         'FrameBindingSwitch.exe', 'Start-FrameBindingSwitch.cmd', 'Setup-FrameBindingSwitch.cmd',
         'enable-startup.cmd', 'disable-startup.cmd', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md',
         'licenses/OpenVR-LICENSE.txt', 'docs/en/usage.md', 'docs/en/troubleshooting.md',
-        'SteamInput/actions.json', 'SteamInput/frame.json', 'SteamInput/frameswitch.vrmanifest',
+        'SteamInput/actions.json', 'SteamInput/frame.json', 'SteamInput/index.json', 'SteamInput/frameswitch.vrmanifest',
         'docs/usage.md', 'docs/troubleshooting.md',
+        'docs/images/controller.png', 'docs/images/en-controller.png',
         'docs/images/en-home.png', 'docs/images/en-editor.png', 'docs/images/en-input.png', 'docs/images/en-settings.png',
         'docs/images/home.png', 'docs/images/editor.png', 'docs/images/input.png', 'docs/images/settings.png'
     )
@@ -70,7 +71,10 @@ try {
     $actions = Get-Content -LiteralPath (Join-Path $inputDir $app.action_manifest_path) -Raw -Encoding UTF8 | ConvertFrom-Json
     if (!$actions.default_bindings) { throw 'Missing default controller bindings' }
     foreach ($binding in $actions.default_bindings) {
-        $null = Get-Item -LiteralPath (Join-Path $inputDir $binding.binding_url)
+        $config = Get-Content -LiteralPath (Join-Path $inputDir $binding.binding_url) -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($config.app_key -cne $app.app_key -or $config.controller_type -cne $binding.controller_type) {
+            throw "Wrong default binding: $($binding.binding_url)"
+        }
     }
     Move-Item -LiteralPath $temp -Destination $target -Force
     Get-FileHash -LiteralPath $target -Algorithm SHA256

@@ -12,7 +12,7 @@
     <sys:String x:Key="InvalidProfiles" xml:space="preserve">プロファイルを読み込めません。設定ファイルを確認してください。&#10;</sys:String>
     <sys:String x:Key="InvalidUrl" xml:space="preserve">ローカルJSON、Workshop ID または SteamVR のバインドURLを指定してください。</sys:String>
     <sys:String x:Key="GeneratedFile" xml:space="preserve">自動生成ファイルは「指追従」の種類から選択してください。</sys:String>
-    <sys:String x:Key="WrongTarget" xml:space="preserve">切り替え先が対象アプリの Steam Frame 用バインドと一致しません。</sys:String>
+    <sys:String x:Key="WrongTarget" xml:space="preserve">対象アプリと選択したコントローラーに合うバインドを指定してください。</sys:String>
     <sys:String x:Key="Unlisted" xml:space="preserve">未登録のバインド</sys:String>
     <sys:String x:Key="RestoreConflict" xml:space="preserve">復元中に選択が変更されました。</sys:String>
     <sys:String x:Key="NeedProfile" xml:space="preserve">プロファイルを登録してください。</sys:String>
@@ -30,7 +30,15 @@
     <sys:String x:Key="FirstProfile" xml:space="preserve">プロファイル 1</sys:String>
     <sys:String x:Key="SecondProfile" xml:space="preserve">プロファイル 2</sys:String>
     <sys:String x:Key="TargetFallback" xml:space="preserve">対象設定を読み込めないため VRChat を使用します。&#10;</sys:String>
-    <sys:String x:Key="FrameUnavailable" xml:space="preserve">Frame用バインドを取得できません。SteamVRでFrameを接続し、対象アプリのバインドを選択してください。</sys:String>
+    <sys:String x:Key="DeviceUnavailable">{0} のバインドが見つかりません。機種を確認し、SteamVR でバインドを選択してください。</sys:String>
+    <sys:String x:Key="InvalidDevice">SteamVR の有効なコントローラー種別を入力してください。</sys:String>
+    <sys:String x:Key="LeftB">左 B</sys:String>
+    <sys:String x:Key="RightB">右 B</sys:String>
+    <sys:String x:Key="Assign">SteamVR で割り当て</sys:String>
+    <sys:String x:Key="Detected">接続中</sys:String>
+    <sys:String x:Key="TypeId">SteamVR コントローラー種別（controller_type）</sys:String>
+    <sys:String x:Key="DetectHint">自動では起動時に左右の機種を確認します。機種を選ぶと固定できます。変更時は先に元のバインドを復元します。</sys:String>
+    <sys:String x:Key="ControllerHelp">プロファイルはアプリ・機種ごとに保存します。他機種では既存のバインドを登録し、キーボードで操作するか SteamVR でボタンを割り当ててください。</sys:String>
     <sys:String x:Key="EmptyUrl" xml:space="preserve">現在のバインドURLが空です。</sys:String>
     <sys:String x:Key="BindingLoadFailed" xml:space="preserve">SteamVRがバインドを読み込めませんでした。</sys:String>
     <sys:String x:Key="BindingRejected" xml:space="preserve">SteamVRが選択を拒否しました。</sys:String>

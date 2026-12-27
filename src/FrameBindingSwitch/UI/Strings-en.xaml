@@ -12,7 +12,7 @@
     <sys:String x:Key="InvalidProfiles" xml:space="preserve">Cannot load profiles. Check the settings file.&#10;</sys:String>
     <sys:String x:Key="InvalidUrl" xml:space="preserve">Enter a local JSON file, Workshop ID or SteamVR binding URL.</sys:String>
     <sys:String x:Key="GeneratedFile" xml:space="preserve">Select a generated finger tracking preset instead of its file.</sys:String>
-    <sys:String x:Key="WrongTarget" xml:space="preserve">Choose a Steam Frame binding for the target app.</sys:String>
+    <sys:String x:Key="WrongTarget" xml:space="preserve">Choose a binding for the selected app and controller.</sys:String>
     <sys:String x:Key="Unlisted" xml:space="preserve">Unlisted binding</sys:String>
     <sys:String x:Key="RestoreConflict" xml:space="preserve">The selection changed during restoration.</sys:String>
     <sys:String x:Key="NeedProfile" xml:space="preserve">Add a profile first.</sys:String>
@@ -30,7 +30,15 @@
     <sys:String x:Key="FirstProfile" xml:space="preserve">Profile 1</sys:String>
     <sys:String x:Key="SecondProfile" xml:space="preserve">Profile 2</sys:String>
     <sys:String x:Key="TargetFallback" xml:space="preserve">Cannot load the target app. Using VRChat.&#10;</sys:String>
-    <sys:String x:Key="FrameUnavailable" xml:space="preserve">Connect Steam Frame in SteamVR and select a binding for the target app.</sys:String>
+    <sys:String x:Key="DeviceUnavailable">No binding found for {0}. Check the controller type and select a binding in SteamVR.</sys:String>
+    <sys:String x:Key="InvalidDevice">Enter a valid SteamVR controller type.</sys:String>
+    <sys:String x:Key="LeftB">Left B</sys:String>
+    <sys:String x:Key="RightB">Right B</sys:String>
+    <sys:String x:Key="Assign">Assign in SteamVR</sys:String>
+    <sys:String x:Key="Detected">Connected</sys:String>
+    <sys:String x:Key="TypeId">SteamVR controller type (controller_type)</sys:String>
+    <sys:String x:Key="DetectHint">Automatic checks both hands at startup. Select a controller to pin it. Switching restores the previous binding first.</sys:String>
+    <sys:String x:Key="ControllerHelp">Profiles are separate for each app and controller. For other devices, add an existing binding and use the keyboard or assign buttons in SteamVR.</sys:String>
     <sys:String x:Key="EmptyUrl" xml:space="preserve">The current binding URL is empty.</sys:String>
     <sys:String x:Key="BindingLoadFailed" xml:space="preserve">SteamVR could not load the binding.</sys:String>
     <sys:String x:Key="BindingRejected" xml:space="preserve">SteamVR rejected the selection. </sys:String>

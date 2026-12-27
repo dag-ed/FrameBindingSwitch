@@ -6,7 +6,7 @@
 
 The [zlib License](../../LICENSE) covers the application and original project configurations. It allows commercial use, modification and redistribution. Represent the origin accurately, clearly mark modified source versions and preserve the notice unchanged in source distributions. See the [license text](https://opensource.org/license/zlib).
 
-- The [packaging script](../../package.ps1) includes only two JSON files, the [action definitions](../../SteamInput/actions.json) and [default binding](../../SteamInput/frame.json). Together with the [manifest](../../SteamInput/frameswitch.vrmanifest), these configure View + Menu and haptics for this app. The ZIP contains no VRChat default bindings or Workshop submissions.
+- The [packaging script](../../package.ps1) includes three JSON files, the [action definitions](../../SteamInput/actions.json) and original [Frame](../../SteamInput/frame.json) and [Index](../../SteamInput/index.json) bindings. Together with the [manifest](../../SteamInput/frameswitch.vrmanifest), these configure View + Menu, both B buttons and haptics for this app. The ZIP contains no VRChat default bindings or Workshop submissions.
 - VRChat presets are generated locally from the user's binding. Check the original author's or distributor's terms before sharing generated copies or external JSON.
 - The ZIP includes the [OpenVR license](https://github.com/ValveSoftware/openvr/blob/master/LICENSE). When redistributing OpenVR source or binaries, retain the copyright, conditions and disclaimer. Do not use Valve or contributor names to endorse or promote derived products without permission.
 

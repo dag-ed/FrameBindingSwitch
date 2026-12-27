@@ -122,6 +122,7 @@ partial class FrameBindingSwitch {
         }
         connected=live&&input.Listening;
         ShowLink();
+        if(DetectHands())return;
         if(input.Listening){
             int m=input.Mask;
             buttons.Text=m<=0?T("NoInput"):
@@ -160,7 +161,7 @@ partial class FrameBindingSwitch {
     }
     void Lock(bool value){
         busy=value;
-        target.IsEnabled=manageTarget.IsEnabled=refresh.IsEnabled=edit.IsEnabled=!value;
+        controller.IsEnabled=manageController.IsEnabled=target.IsEnabled=manageTarget.IsEnabled=refresh.IsEnabled=edit.IsEnabled=!value;
         management.IsEnabled=languageButton.IsEnabled=!value;
         startup.IsEnabled=!value&&connected&&!changingStartup;
         choices.IsEnabled=!value&&verified;
@@ -214,21 +215,33 @@ partial class FrameBindingSwitch {
             if(pending==4)Quit();else if(pending!=0)Run(pending);
         }
     }
-    async void SaveTarget(string value){
+    async void SaveTarget(string value,string device=null,bool auto=false){
         if(busy||closing||input.Quitting)return;
         string key;
-        try{if(!keys.TryGetValue(value,out key))key=Validate(value);}
+        try{if(device!=null)key=App;else if(!keys.TryGetValue(value,out key))key=Validate(value);}
         catch(Exception e){Warn(e.Message);return;}
         Dismiss();
-        if(App==key){Run(0);return;}
+        bool deviceChange=device!=null&&device!=Device;
+        if(App==key&&!deviceChange){
+            if(device!=null){
+                try{Save(DeviceFile,(auto?"auto:":"")+device);automatic=auto;}
+                catch(Exception e){Warn(e.Message);return;}
+            }
+            Run(0);return;
+        }
         Lock(true);
         try{
             await Task.Run(delegate{
-                if(ownsSelection)Restore();
-                string old=App;Target(key);
-                try{Save(Settings,key);}catch{Target(old);throw;}
+                if(ownsSelection||File.Exists(Marker))Restore();
+                string old=App,previous=Device;
+                Target(key,device);
+                try{
+                    if(deviceChange){Save(DeviceFile,(auto?"auto:":"")+device);automatic=auto;}
+                    else Save(Settings,key);
+                }catch{Target(old,previous);throw;}
             });
-            ShowChoices();Error(T("TargetSaved"));
+            if(deviceChange){verified=false;BuildDesktop();}else ShowChoices();
+            Error(T("TargetSaved"));
         }catch(Exception e){nextRead=DateTime.MinValue;Warn(e.Message);return;}
         finally{
             Lock(false);

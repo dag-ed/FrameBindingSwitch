@@ -120,6 +120,24 @@ sealed class SteamInput : IDisposable {
         return key;
     }
     public int Mask {get{return lastMask;}}
+    // IVRSystem_026. Only inspect devices assigned to hands.
+    delegate uint RoleIndex(int role);
+    delegate byte Connected(uint index);
+    delegate uint ReadString(uint index,int property,[Out] byte[] value,uint size,out int error);
+    RoleIndex handIndex;
+    Connected connected;
+    ReadString readString;
+    public string HandType(int role){
+        if(!Listening||handIndex==null||Quitting)return null;
+        uint index=handIndex(role);
+        if(index>=64||connected(index)==0)return null;
+        var data=new byte[128];
+        int error;
+        uint length=readString(index,7000,data,(uint)data.Length,out error); // Prop_ControllerType_String
+        if(error!=0||length<2||length>data.Length)return null;
+        string value=Encoding.UTF8.GetString(data,0,(int)length-1);
+        return FrameBindingSwitch.ValidDevice(value)?value:null;
+    }
     bool temporaryManifest;
     public bool AutoLaunch(bool? enabled){
         var apps=Table("IVRApplications_008");
@@ -150,6 +168,9 @@ sealed class SteamInput : IDisposable {
         if(temporaryManifest)Verify(Fn<Add>(apps,0)(Str(manifest),1),"AddApplicationManifest");
         Verify(Fn<Identify>(apps,11)(Process.GetCurrentProcess().Id,Str(Key)),"IdentifyApplication");
         var system=Table("IVRSystem_026");
+        handIndex=Fn<RoleIndex>(system,18);
+        connected=Fn<Connected>(system,21);
+        readString=Fn<ReadString>(system,28);
         readEvent=Fn<ReadEvent>(system,30);
         acknowledge=Fn<Acknowledge>(system,47);
         var input=Table("IVRInput_010");

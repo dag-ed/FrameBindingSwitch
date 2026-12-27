@@ -5,7 +5,29 @@ using System.Web.Script.Serialization;
 using Obj = System.Collections.Generic.Dictionary<string,object>;
 
 partial class FrameBindingSwitch {
-    const string DefaultApp="steam.app.438100", Device="frame_controller";
+    const string DefaultApp="steam.app.438100", Frame="frame_controller", Index="knuckles";
+    static string Device=Frame;
+    static string DeviceFile {get{return Path.Combine(home,"controller.txt");}}
+    static bool automatic=true;
+    internal static bool ValidDevice(string id){
+        return id!=null&&System.Text.RegularExpressions.Regex.IsMatch(id,@"\A[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}\z");
+    }
+    static string DeviceName(string id){
+        switch(id){
+            case Frame:return "Steam Frame";
+            case Index:return "Valve Index";
+            case "oculus_touch":return "Meta Touch";
+            case "vive_controller":return "VIVE Controller";
+            default:return id;
+        }
+    }
+    static void LoadDevice(){
+        string saved=File.Exists(DeviceFile)?File.ReadAllText(DeviceFile).Trim():"";
+        automatic=saved.StartsWith("auto:",StringComparison.Ordinal)||saved=="";
+        if(automatic&&saved.Length>0)saved=saved.Substring(5);
+        if(!ValidDevice(saved)){Device=Frame;automatic=true;}
+        else Device=saved;
+    }
     static JavaScriptSerializer json=new JavaScriptSerializer();
     static string App=DefaultApp, root;
     static string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FrameFingerSwitch");
@@ -31,11 +53,21 @@ partial class FrameBindingSwitch {
         Check(System.Text.RegularExpressions.Regex.IsMatch(key,@"^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$"),T("InvalidApp"));
         return key;
     }
-    static void Target(string key){
+    static void Target(string key,string device=null){
         key=Validate(key);
         string folder=key==DefaultApp?home:Path.Combine(home,"profiles",BitConverter.ToString(Encoding.UTF8.GetBytes(key)).Replace("-",""));
-        var next=LoadProfiles(folder,key);
-        App=key;root=folder;profiles=next;
+        device=device??Device;
+        Check(ValidDevice(device),T("InvalidDevice"));
+        // Keep legacy Frame paths intact and bound the length for new targets.
+        if(device!=Frame){
+            using(var hash=System.Security.Cryptography.SHA256.Create()){
+                byte[] bytes=hash.ComputeHash(Encoding.UTF8.GetBytes(device+"\n"+key));
+                string id=BitConverter.ToString(bytes,0,16).Replace("-","");
+                folder=Path.Combine(home,"controllers",id);
+            }
+        }
+        var next=LoadProfiles(folder,key,device);
+        Device=device;App=key;root=folder;profiles=next;
         normal=Url(Path.Combine(root,"normal.json"));
         fingers=Url(Path.Combine(root,"fingers.json"));
         original=null;ownsSelection=false;profileName="";mode=-1;

@@ -19,7 +19,7 @@ partial class FrameBindingSwitch {
         }
     }
     static void PreviewLanguage(string prefix){
-        test=true;home=Path.Combine(Path.GetTempPath(),"FramePreview-"+Guid.NewGuid().ToString("N"));Target(DefaultApp);
+        test=true;home=Path.Combine(Path.GetTempPath(),"FramePreview-"+Guid.NewGuid().ToString("N"));Target(DefaultApp,Frame);
         Save(PrefFile,json.Serialize(new Preferences{Language=prefix==""?"ja":"en"}));
         using(var f=new FrameBindingSwitch(false)){
             f.ShowInTaskbar=false;f.Opacity=0;f.Show();f.connected=true;f.ShowLink();
@@ -29,6 +29,11 @@ partial class FrameBindingSwitch {
             f.Navigate(1);f.Edit(1);Shot(f.shell,prefix+"editor-preview.png");
             f.Dismiss();f.Navigate(2);Shot(f.shell,prefix+"input-preview.png");
             f.Navigate(3);Shot(f.shell,prefix+"settings-preview.png");
+            Target(DefaultApp,Index);
+            mode=1;displayMode=T("Tracking");profileName="VRChat  /  Valve Index";
+            ownsSelection=true;f.BuildDesktop();f.Navigate(0);f.Lock(false);
+            Shot(f.shell,prefix+"index-preview.png");
+            f.ChooseController();Shot(f.shell,prefix+"controller-preview.png");
             f.Close();
         }
         File.Delete(PrefFile);Directory.Delete(home);

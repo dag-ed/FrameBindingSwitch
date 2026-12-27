@@ -26,10 +26,12 @@ partial class FrameBindingSwitch {
 #if TEST_RUNNER
         if(test){if(mockRead!=null)mockRead();return mockUrl;}
 #endif
-        var actions=Parse(Request("getactions.json?app_key="+App));
+        return BindingFor(Parse(Request("getactions.json?app_key="+App)));
+    }
+    static string BindingFor(Obj actions){
         object map;
         Check(actions.TryGetValue("current_binding_url",out map)&&map is Obj&&((Obj)map).ContainsKey(Device),
-              T("FrameUnavailable"));
+              String.Format(T("DeviceUnavailable"),DeviceName(Device)));
         string url=(string)((Obj)map)[Device];
         Check(!String.IsNullOrWhiteSpace(url),T("EmptyUrl"));
         return url;
@@ -49,7 +51,11 @@ partial class FrameBindingSwitch {
     static void Select(string url){
         var body=json.Serialize(new {app_key=App,controller_type=Device,url=url});
 #if TEST_RUNNER
-        if(test)mockUrl=(string)Parse(body)["url"];
+        if(test){
+            var request=Parse(body);
+            Check((string)request["controller_type"]==Device&&(string)request["app_key"]==App,"selection target");
+            mockUrl=(string)request["url"];
+        }
         else
 #endif
         {

@@ -47,6 +47,7 @@ partial class FrameBindingSwitch : Window, IDisposable {
                     }
                     return 0;
                 }
+                LoadDevice();
                 try{Target(File.Exists(Settings)?File.ReadAllText(Settings):DefaultApp);}
                 catch(InvalidDataException){throw;}
                 catch(Exception ex){Target(DefaultApp);MessageBox.Show(T("TargetFallback")+ex.Message,"FrameBindingSwitch");}

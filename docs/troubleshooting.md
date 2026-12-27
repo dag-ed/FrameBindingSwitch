@@ -17,7 +17,7 @@
 ## ボタンで反応しない
 
 - ホームで対象アプリと接続状態を確認します。SteamVR の標準インストール先は `C:\Program Files (x86)\Steam\steamapps\common\SteamVR` です。
-- Ctrl＋Alt＋F9 で切り替わる場合は「入力設定」の受付状態と、SteamVR の FrameBindingSwitch バインドを確認します。View と Menu は初期割り当てです。
+- Ctrl＋Alt＋F9 で切り替わる場合は「入力設定」の受付状態と、SteamVR の FrameBindingSwitch バインドを確認します。ホームの機種が合っているか確認してください。Frame は左 View ＋ 右 Menu、Index は左右 B が初期割り当てです。ほかの機種は SteamVR で割り当ててください。
 - 振動だけ出ない場合はアプリの振動設定と両手への出力割り当てを確認します。
 - 入力だけを調べるには通常版を終了し、`Setup-FrameBindingSwitch.cmd` を実行します。Esc で終了します。
 

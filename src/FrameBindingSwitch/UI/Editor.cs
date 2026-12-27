@@ -58,8 +58,8 @@ partial class FrameBindingSwitch {
         field.Focus();
     }
     void ManagePage(){
-        manageTarget=AppButton();management=Stack();
-        AddPage(Stack(manageTarget,management));
+        manageTarget=AppButton();manageController=ControllerButton();management=Stack();
+        AddPage(Stack(Pair(manageTarget,Space(manageController,10)),management));
     }
     void ListProfiles(){
         management.Children.Clear();flags.Clear();

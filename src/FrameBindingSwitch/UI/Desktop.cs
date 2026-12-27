@@ -189,12 +189,12 @@ partial class FrameBindingSwitch {
             Row(Space(Txt(T("TargetApp"),12,muted),0,0,13),Glyph("down",16,muted)));b.ToolTip=App;
     }
     void HomePage(){
-        target=AppButton();
+        target=AppButton();controller=ControllerButton();
         status=Txt(T("Checking"),26,Brushes.White,true);
         var accent=Paint("#71E8CD");
         caption=Txt("",13,accent,true);
         graphic=new Border{Width=140,VerticalAlignment=VerticalAlignment.Center};
-        var label=Stack(caption,Space(status,0,5,0,6),Row(Space(Glyph("pad",19,Brushes.LightGray),0,0,9),Txt("Steam Frame Controller",13,Brushes.LightGray)));
+        var label=Stack(caption,Space(status,0,5,0,6),Row(Space(Glyph("pad",19,Brushes.LightGray),0,0,9),Txt(DeviceName(Device),13,Brushes.LightGray)));
         var dots=new DrawingBrush(new GeometryDrawing(Paint("#3871E8CD"),null,new EllipseGeometry(new Point(8,8),1,1))){
             TileMode=TileMode.Tile,ViewportUnits=BrushMappingMode.Absolute,Viewport=new Rect(0,0,16,16),
             ViewboxUnits=BrushMappingMode.Absolute,Viewbox=new Rect(0,0,16,16)};
@@ -206,12 +206,13 @@ partial class FrameBindingSwitch {
         edit=Cmd(T("Edit"),()=>Navigate(1),false,"edit",mint);
         choices=Stack();
         restore=Cmd(T("Restore"),()=>Run(4),false,"undo",muted);
-        var shortcut=Btn(Row(Box(Txt("View",12),panel,5,5),Txt("  +  ",13,muted),Box(Txt("Menu",12),panel,5,5),
+        var chord=Shortcuts();
+        var shortcut=chord==null?Cmd(T("NextProfile"),()=>Run(1),true):Btn(Row(Box(Txt(chord[0],12),panel,5,5),Txt("  +  ",13,muted),Box(Txt(chord[1],12),panel,5,5),
             Space(Txt(T("Next"),13,muted),10)),()=>Run(1),false,T("NextTip"));
         refresh=Tool("refresh",T("Refresh"),()=>Run(0));
         info=Txt("",12,muted);info.TextWrapping=TextWrapping.Wrap;
         var foot=Pair(shortcut,restore);
-        AddPage(Stack(target,Space(hero,0,15),Space(Pair(Txt(T("Profiles"),16,ink,true),edit),0,13,0,5),choices,
+        AddPage(Stack(Pair(target,Space(controller,10)),Space(hero,0,15),Space(Pair(Txt(T("Profiles"),16,ink,true),edit),0,13,0,5),choices,
             Space(new Border{Background=line,Height=1},0,14,0,8),foot,Space(Pair(info,refresh),5,5,0,0)));
     }
     Button Choice(int n){return cards[n];}
@@ -266,7 +267,7 @@ partial class FrameBindingSwitch {
     }
     void FillQuick(){
         var p=Stack(Pair(Row(Space(Glyph("logo",23,mint),0,0,8),Txt(Title,16,ink,true)),Tool("gear",T("Settings"),()=>{Reveal();Navigate(3);})),
-            Space(Txt(link.Text,13,muted),0,3,0,12),Space(Cmd(AppName(),()=>{Reveal();ChooseApp();},true,"layers"),0,0,0,8));
+            Space(Txt(DeviceName(Device)+"  ·  "+link.Text,13,muted),0,3,0,12),Space(Cmd(AppName(),()=>{Reveal();ChooseApp();},true,"layers"),0,0,0,8));
         for(int i=0;i<profiles.Count;i++){
             int n=i;bool on=verified&&mode==i;
             var b=Cmd(profiles[i].Name()+(on?"   ✓":""),()=>Run(SlotKey(n)),false,Symbol(profiles[i]),on?mint:ink);

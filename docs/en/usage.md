@@ -38,7 +38,19 @@ New preset names follow the interface. Custom labels and names saved in v0.1.0 s
 
 ![Settings](../images/en-settings.png)
 
+## Controller selection (v0.3.0)
+
+Select the controller next to the target app on Home or Profiles.
+
+- **Automatic** (default) selects a matching pair of hands once after startup. Until then, the last target is shown, initially Steam Frame. A managed binding keeps the previous target in place. Select Automatic again to detect a different pair during the same session.
+- Choose a specific controller to pin it across restarts. For unlisted devices, enter the `controller_type` from a binding JSON as recognized by SteamVR. Only one controller type can be targeted at a time.
+- Changing controller restores any binding still managed by the app and preserves external selections. Each app and controller combination has separate profiles.
+
+![Controller selection](../images/en-controller.png)
+
 ## VRChat presets
+
+Available on Steam Frame and Valve Index (experimental). Other controllers start with an empty list. Add an existing SteamVR binding first.
 
 1. **Gestures** disables Skeleton output on both hands.
 2. **Finger tracking** enables Skeleton output on both hands.
@@ -52,13 +64,13 @@ Enable **Controls → Avatars Use Finger Tracking** in VRChat. Both presets copy
 3. Drag the left edge or use **…** to move entries up or down. Reordering and deletion save immediately. When duplicating, choose another target binding and name. Direct shortcuts select the first two entries. Removing an entry leaves the source file intact.
 4. Use **Add finger tracking presets** to recreate missing generated entries. New targets other than VRChat start empty. Targets with legacy restoration data retain their original two entries.
 
-Existing bindings are referenced by file or URL and applied as supplied. Use distinct paths for different local files. Workshop references resolve at switch time. Each binding must match the target app and `frame_controller`. Existing bindings work without Skeleton actions. To use generated presets in another app, the original binding must have valid Skeleton assignments.
+Existing bindings are referenced by file or URL and applied as supplied. Use distinct paths for different local files. Workshop references resolve at switch time. Each binding must match the target app and the selected controller type. Existing bindings work without Skeleton actions. To use generated presets in another app, the original binding must have valid Skeleton assignments.
 
 ![Profile editor](../images/en-editor.png)
 
 ## Controller and keyboard
 
-Press **left View + right Menu** in either order. The profile advances once when both buttons are down. Holding them does not repeat. Controller shortcuts for profiles 1 and 2 start unassigned.
+Press **left View + right Menu** on Steam Frame or **left B + right B** on Valve Index in either order. For other devices use keyboard shortcuts or assign buttons and haptics in SteamVR. The profile advances once when both buttons are down. Holding them does not repeat. Controller shortcuts for profiles 1 and 2 start unassigned.
 
 Both controllers pulse briefly on success. One pulse indicates profile 1, two indicate profile 2 and three indicate any later profile. One long pulse indicates failure. Refreshing or reselecting the same binding produces no feedback. In custom bindings, assign **Profile feedback** to both haptic outputs.
 
@@ -79,10 +91,11 @@ Inputs during a switch are combined into a final selection. Exit takes priority.
 
 ## Settings files
 
-VRChat files live directly under `%LOCALAPPDATA%\FrameFingerSwitch`. Other apps have their own folders under `profiles`.
+For Steam Frame, VRChat files live directly under `%LOCALAPPDATA%\FrameFingerSwitch`. Other apps have their own folders under `profiles`. Other controllers use separate folders under `controllers` for each app and controller pair.
 
 | File | Contents |
 |---|---|
+| `controller.txt` | Automatic or pinned selection and last controller |
 | `target.txt` | Last selected app |
 | `desktop.json` | Language, appearance, haptics and shortcuts |
 | `profiles.json` | Labels, icons and destinations |

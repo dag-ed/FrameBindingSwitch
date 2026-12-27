@@ -15,7 +15,7 @@ Check the tray first. Startup hides the main window. If the installer could not 
 ## Controller buttons do nothing
 
 - Check the target and connection on Home. The expected SteamVR location is `C:\Program Files (x86)\Steam\steamapps\common\SteamVR`.
-- If Ctrl+Alt+F9 works, check input status under **Input settings** and the FrameBindingSwitch binding in SteamVR. View + Menu is the default.
+- If Ctrl+Alt+F9 works, check input status under **Input settings** and the FrameBindingSwitch binding in SteamVR. Check the controller on Home. The defaults are View + Menu for Frame and both B buttons for Index. Assign controls manually for other devices.
 - If only vibration is missing, check haptic settings and output assignments for both hands.
 - To isolate input, exit the regular app, run `Setup-FrameBindingSwitch.cmd` and press Esc when done.
 

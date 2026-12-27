@@ -131,7 +131,7 @@ partial class FrameBindingSwitch {
         rows.Children.Add(Cmd(T("ResetKeys"),delegate{
             var defaults=new Preferences();prefs.Modifiers=defaults.Modifiers;prefs.Codes=defaults.Codes;UpdateKeys();
         },false,"undo",mint));
-        AddPage(Stack(Group(T("Controller"),Item(T("DefaultNext"),Txt("View  +  Menu",14,mint,true)),buttons,
+        AddPage(Stack(Group(T("Controller"),Item(T("DefaultNext"),Txt(Device==Frame||Device==Index?String.Join(" + ",Shortcuts()):T("Assign"),14,mint,true)),buttons,
                 Item(T("Bindings"),Cmd(T("Open"),()=>Open(Host+"/dashboard/controllerbinding.html"),true,"out"))),
             Group(T("Haptics"),Option(T("Vibrate"),()=>prefs.Feedback,x=>prefs.Feedback=x),
                 Item(T("Strength"),Row(slider,Space(percent,10),pulse))),

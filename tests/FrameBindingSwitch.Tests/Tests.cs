@@ -60,6 +60,22 @@ partial class FrameBindingSwitch {
             f.SaveTarget("VRChat");await Pump(f);
             Check(App==DefaultApp&&mockUrl==File.ReadAllText(state),"GUI recovery");
             File.Delete(Settings);
+            Click(f.controller);Check(f.editing,"controller drawer");f.Dismiss();
+            Click(f.refresh);await Pump(f);
+            Click(f.Choice(0));await Pump(f);
+            string oldUrl=original,oldRoot=root,frameData=mockJson;
+            f.SetController(Index,false);await Pump(f);
+            Check(Device==Index&&mockUrl==oldUrl&&root!=oldRoot&&!automatic,"restore before changing controller");
+            LoadDevice();Check(Device==Index&&!automatic&&profiles.Count==2,"pinned Index");
+            mockJson=frameData.Replace(Frame,Index);
+            Click(f.refresh);await Pump(f);
+            Click(f.Choice(0));await Pump(f);
+            Check(mode==0&&Inspect(ReadConfig(mockUrl),null)==0,"Index gestures");
+            Click(f.Choice(1));await Pump(f);
+            Check(mode==1&&json.Serialize(ReadConfig(mockUrl))==json.Serialize(Parse(mockJson)),"Index tracking");
+            f.SetController(Frame,true);await Pump(f);
+            Check(Device==Frame&&automatic&&mockUrl==oldUrl&&root==home,"Frame restored");
+            mockJson=frameData;File.Delete(DeviceFile);
             }catch(Exception e){failure=e;}finally{f.Close();}
             };
             f.ShowDialog();
@@ -184,6 +200,33 @@ partial class FrameBindingSwitch {
         Check(rejected&&!File.ReadAllText(config).Contains("frameswitch")&&File.ReadAllText(flag)=="{broken","invalid settings");
         Directory.Delete(dir,true);
     }
+    static void ControllerTest(){
+        Check(PairType(Index,Index)==Index&&PairType(null,Index)==null&&PairType(Frame,Index)==null,"hand detection");
+        Check(!ValidDevice("../other")&&!ValidDevice("id&app_key=x"),"invalid controller");
+        var actions=new Obj{{"current_binding_url",new Obj{{Frame,"frame"},{Index,"index"}}}};
+        Check(BindingFor(actions)=="frame","Frame binding map");
+        string before=mockJson,src=mockUrl;
+        Target(DefaultApp,Index);
+        Check(BindingFor(actions)=="index","Index binding map");
+        bool refused=false;
+        try{Apply(2);}catch(InvalidOperationException){refused=true;}
+        Check(refused&&mockUrl==src,"cross-device binding");
+        string indexRoot=root;
+        Target("12345",Index);
+        Check(root!=indexRoot&&profiles.Count==0,"per-app Index profiles");
+        Target(DefaultApp,"other_controller");
+        Check(root!=indexRoot&&profiles.Count==0,"generic controller");
+        var cfg=Parse(before);cfg["controller_type"]=Device;
+        foreach(Obj group in ((Obj)cfg["bindings"]).Values)group.Remove("skeleton");
+        mockJson=json.Serialize(cfg);
+        string path=Path.Combine(root,"alternate.json");
+        Save(path,mockJson);
+        SaveProfiles(new List<Profile>{new Profile{Label="Alternate",Binding=Url(path)}});
+        Apply(2);Check(mockUrl==Url(path),"controller without Skeleton");
+        Restore();Check(mockUrl==src,"generic restore");
+        Target(DefaultApp,Frame);mockJson=before;
+        Directory.Delete(Path.Combine(home,"controllers"),true);
+    }
     static void Test(string path){
         RegistrationTest();
         test=true;
@@ -219,6 +262,7 @@ partial class FrameBindingSwitch {
             GuiTest();
             LayoutTest();
         }
+        ControllerTest();
         using(var one=new System.Threading.Mutex(true,InstanceName+".test")){
             bool second=System.Threading.Tasks.Task.Run(delegate{
                 using(var other=new System.Threading.Mutex(false,InstanceName+".test"))return other.WaitOne(0);

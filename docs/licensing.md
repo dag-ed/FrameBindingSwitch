@@ -6,7 +6,7 @@
 
 本体と本プロジェクト独自の設定には [zlib ライセンス](../LICENSE) を適用します。商用利用、改変、再配布が可能です。出所を偽らず、改変したソースはその旨を明記し、ソース配布時は許諾文を変更せずに残してください。[ライセンス原文](https://opensource.org/license/zlib)
 
-- [配布スクリプト](../package.ps1) にある JSON は [アクション定義](../SteamInput/actions.json) と [初期バインド](../SteamInput/frame.json) のみです。[マニフェスト](../SteamInput/frameswitch.vrmanifest) とともに本アプリ用で、View ＋ Menu と振動を定義します。VRChat の標準バインドや Workshop の作品は同梱しません。
+- [配布スクリプト](../package.ps1) にある JSON は [アクション定義](../SteamInput/actions.json) と独自の初期バインド（[Frame](../SteamInput/frame.json)・[Index](../SteamInput/index.json)）です。[マニフェスト](../SteamInput/frameswitch.vrmanifest) とともに本アプリ用で、View ＋ Menu、左右 B の同時押しと振動を定義します。VRChat の標準バインドや Workshop の作品は同梱しません。
 - VRChat 用プリセットは利用者のバインドからローカルで生成します。そのコピーや外部から取得した JSON を配布する場合は、元の作者や配布元の条件を別途確認してください。
 - [OpenVR の許諾文](https://github.com/ValveSoftware/openvr/blob/master/LICENSE) を ZIP に収録します。OpenVR のソースやバイナリを再配布する場合、著作権表示、条件、免責条項を保持し、Valve 等の名前を無断で推薦・宣伝に使わないでください。
 
