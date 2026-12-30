@@ -39,7 +39,7 @@ Tests use private members of partial classes. All three projects share product s
 
 ## Validation
 
-- Automated tests cover restoration, profile editing, timeouts and layout sizes. Review the twelve sample PNGs (six per language) generated at the root by `--preview` before copying selected images to `docs/images/`.
+- Automated tests cover restoration, profile editing, timeouts, layout sizes, hidden startup, opening the quick panel before the first reveal and returning to the tray. Review the sample PNGs generated at the root by `--preview` before copying selected images to `docs/images/`.
 - Run the virtual HMD executable only in the [isolated environment](testing/RESULTS.md) with the test vrserver PID and `chord` or `desktop`. The [regression report](testing/Regression.md) records historical results.
 - Verify perceived haptic strength, in-game behavior and control conflicts on physical hardware.
 

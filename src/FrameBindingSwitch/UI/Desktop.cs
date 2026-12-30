@@ -255,7 +255,7 @@ partial class FrameBindingSwitch {
         quick=w;
         var mouse=Forms.Cursor.Position;
         var area=Forms.Screen.FromPoint(mouse).WorkingArea;
-        var scale=PresentationSource.FromVisual(this).CompositionTarget.TransformFromDevice;
+        var scale=System.Windows.Interop.HwndSource.FromHwnd(handle).CompositionTarget.TransformFromDevice;
         var end=scale.Transform(new Point(area.Right,area.Bottom));
         w.MaxHeight=area.Height*scale.M22-30;
         w.SizeChanged+=delegate{w.Left=end.X-w.ActualWidth-14;w.Top=end.Y-w.ActualHeight-14;};

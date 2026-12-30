@@ -2,6 +2,10 @@
 
 [日本語](../troubleshooting.md) · [Home](../../README.md) · [User guide and settings files](usage.md)
 
+## A black window remains after automatic startup
+
+Double-click the tray icon to open the main window and choose **Restore and exit**. Close SteamVR and update to v0.3.1 or later. If the window still appears, check whether SteamVR is launching an older copy.
+
 ## SteamVR startup fails
 
 Check the tray first. Startup hides the main window. If the installer could not register, start SteamVR and run `enable-startup.cmd` in the installed folder. A stale path or a path containing spaces or non-ASCII characters may prevent launch. Look for `local.frameswitch` and `LaunchFailed` in Steam's `logs/vrserver.txt`. Close SteamVR before retrying setup or removal. If registration cannot be removed, cancel removal and retry after exiting SteamVR.

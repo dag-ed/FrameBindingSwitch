@@ -29,7 +29,7 @@ New preset names follow the interface. Custom labels and names saved in v0.1.0 s
 
 ## Getting around
 
-- Launch FrameBindingSwitch.exe. With SteamVR startup enabled it starts in the system tray. Click the tray icon for the quick panel, double-click for the main window or right-click for exit options.
+- Launching FrameBindingSwitch manually opens the main window. Automatic startup with SteamVR goes straight to the system tray without showing the main window. Click the tray icon for the quick panel, double-click for the main window or right-click for exit options.
 - The target (**Target app**) defaults to VRChat. Click its name to search. Choosing a result switches immediately. For manual entry, type a Steam App ID such as `438100` or an app key such as `steam.app.438100` and select **Apply**.
 - Only one target is active. Launching or focusing a game does not change it. If a managed binding is still selected for the old target, FrameBindingSwitch restores it before saving the new target. The choice persists across restarts.
 - Select a profile card on Home. Use the bottom-right refresh button to read the current selection, or wait about ten seconds for automatic refresh. Home reports SteamVR's selection. Check the game separately for visual results.

@@ -43,7 +43,17 @@ partial class FrameBindingSwitch {
 
     }
     string AppName(){return keys.FirstOrDefault(p=>p.Value==App).Key??App;}
+    readonly bool startInTray;
+    void RunDesktop(Application desktop){
+        desktop.MainWindow=this;
+        desktop.ShutdownMode=ShutdownMode.OnMainWindowClose;
+        // Run(window) implicitly calls Show. A hidden HWND is enough for hotkeys.
+        if(startInTray)new WindowInteropHelper(this).EnsureHandle();
+        else Show();
+        desktop.Run();
+    }
     FrameBindingSwitch(bool auto){
+        startInTray=auto;
         LoadPreferences();
         LoadApps();
         Title="FrameBindingSwitch";
@@ -57,7 +67,17 @@ partial class FrameBindingSwitch {
             Resources=(ResourceDictionary)System.Windows.Markup.XamlReader.Load(stream);
         BuildDesktop();
         Closed+=delegate{Dispose();};
-        if(test)return;
+        if(test&&!auto)return;
+        if(auto)ShowInTaskbar=false;
+        SourceInitialized+=delegate{
+            handle=new WindowInteropHelper(this).Handle;
+            HwndSource.FromHwnd(handle).AddHook(WndProc);
+            RegisterKeys();
+            Dispatcher.BeginInvoke((Action)delegate{
+                if(disposed||closing)return;
+                clock.Tick+=delegate{Tick();};clock.Start();Tick();
+            });
+        };
         input.Shutdown+=ServerQuit;
         tray.Icon=System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location)??System.Drawing.SystemIcons.Application;
         tray.Text=Title;
@@ -68,20 +88,7 @@ partial class FrameBindingSwitch {
         var menu=new Forms.ContextMenuStrip();
         menu.Items.Add(T("OpenTray"),null,delegate{Reveal();});
         menu.Items.Add(T("Quit"),null,delegate{RestoreAndQuit();});
-        tray.ContextMenuStrip=menu;tray.Visible=true;
-        if(auto){ShowInTaskbar=false;Opacity=0;}
-        SourceInitialized+=delegate{
-            handle=new WindowInteropHelper(this).Handle;
-            HwndSource.FromHwnd(handle).AddHook(WndProc);
-            RegisterKeys();
-        };
-        bool first=true;
-        Loaded+=delegate{
-            if(!first)return;
-            first=false;
-            if(auto){Hide();Opacity=1;}
-            clock.Tick+=delegate{Tick();};clock.Start();Tick();
-        };
+        tray.ContextMenuStrip=menu;tray.Visible=!test;
         Closing+=delegate(object sender,System.ComponentModel.CancelEventArgs e){
             if(closing)return;
             e.Cancel=true;
@@ -110,6 +117,7 @@ partial class FrameBindingSwitch {
         return IntPtr.Zero;
     }
     void Tick(){
+        if(test)return;
         var processes=Process.GetProcessesByName("vrserver");
         bool live=processes.Length>0;
         foreach(var p in processes)p.Dispose();

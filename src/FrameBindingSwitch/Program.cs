@@ -52,8 +52,7 @@ partial class FrameBindingSwitch : Window, IDisposable {
                 catch(InvalidDataException){throw;}
                 catch(Exception ex){Target(DefaultApp);MessageBox.Show(T("TargetFallback")+ex.Message,"FrameBindingSwitch");}
                 var desktop=new Application();
-                desktop.ShutdownMode=ShutdownMode.OnMainWindowClose;
-                desktop.Run(new FrameBindingSwitch(arg=="--auto"));
+                new FrameBindingSwitch(arg=="--auto").RunDesktop(desktop);
             }
             return 0;
         }catch(Exception e){

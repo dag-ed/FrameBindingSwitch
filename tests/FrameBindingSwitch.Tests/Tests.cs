@@ -255,6 +255,32 @@ partial class FrameBindingSwitch {
         Target(DefaultApp,Frame);mockJson=before;
         Directory.Delete(Path.Combine(home,"controllers"),true);
     }
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern bool IsWindowVisible(IntPtr hwnd);
+    static void TrayStartupTest(){
+        var desktop=new Application();
+        using(var f=new FrameBindingSwitch(true)){
+            bool shown=false,passed=false;
+            f.IsVisibleChanged+=delegate{shown|=f.IsVisible;};
+            desktop.Startup+=async delegate{
+                await System.Threading.Tasks.Task.Delay(150);
+                Check(!shown&&!f.IsLoaded&&!f.ShowInTaskbar&&f.handle!=IntPtr.Zero&&
+                    !IsWindowVisible(f.handle)&&f.clock.IsEnabled,"hidden startup");
+                f.Quick();
+                Check(!shown&&f.quick!=null&&f.quick.IsVisible,"quick before first show");
+                f.Reveal();f.UpdateLayout();
+                Check(f.quick==null&&f.IsVisible&&IsWindowVisible(f.handle)&&f.ShowInTaskbar&&
+                    f.Opacity==1&&f.shell.ActualWidth>0,"first reveal");
+                f.Close();
+                await System.Threading.Tasks.Task.Delay(100);
+                Check(!f.IsVisible&&!f.disposed&&f.clock.IsEnabled,"return to tray");
+                f.Reveal();Check(f.IsVisible,"second reveal");
+                passed=true;f.closing=true;f.Close();
+            };
+            f.RunDesktop(desktop);
+            Check(passed&&f.disposed&&!f.clock.IsEnabled,"tray shutdown");
+        }
+    }
     static void Test(string path){
         RegistrationTest();
         test=true;
@@ -335,6 +361,7 @@ partial class FrameBindingSwitch {
             if(key!=DefaultApp)Directory.Delete(root);
         }
         Directory.Delete(Path.Combine(home,"profiles"));Directory.Delete(home);
+        TrayStartupTest();
         Console.WriteLine("PASS");
     }
 }

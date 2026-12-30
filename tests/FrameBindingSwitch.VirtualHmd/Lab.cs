@@ -125,15 +125,13 @@ partial class FrameBindingSwitch {
             int outcome=0;
             using(var f=new FrameBindingSwitch(true)){
                 f.reportWarning=message=>{record("warning "+message);Console.WriteLine(message);outcome=1;};
-                bool ran=false;
-                f.Loaded+=async delegate{
-                    if(ran)return;
-                    ran=true;
+                var desktop=new Application();
+                desktop.Startup+=async delegate{
                     try{
                         await Task.Delay(3000);await Pump(f);
                         record("ready "+f.status.Text+" mask "+f.input.Mask+" owns "+ownsSelection);
                         if(task=="desktop"){
-                            Check(!f.IsVisible&&f.input.Listening&&f.verified,"auto start");
+                            Check(!f.IsVisible&&!f.IsLoaded&&f.tray.Visible&&f.input.Listening&&f.verified,"auto start");
                             f.Quick();Check(f.quick!=null&&f.quick.IsVisible,"tray panel");
                             f.quick.Opacity=0;
                             f.Opacity=0;f.Reveal();Check(f.quick==null&&f.IsVisible,"reveal");
@@ -183,7 +181,7 @@ partial class FrameBindingSwitch {
                         if(!f.disposed)f.Quit();
                     }catch(Exception e){outcome=1;record("FAIL "+e.Message);if(!f.disposed)f.Quit();}
                 };
-                new Application{MainWindow=f,ShutdownMode=ShutdownMode.OnMainWindowClose}.Run(f);record("exit");return outcome;
+                f.RunDesktop(desktop);record("exit");return outcome;
             }
         }
         [STAThread] public static int Main(string[] args){
